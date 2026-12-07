@@ -73,18 +73,19 @@ export class GridFightEquipExtractor {
 
       const elationDesc = TextMap.getText(this.lang, elation?.ElationEquipDesc?.Hash);
       const desc = TextMap.getText(this.lang, equip?.EquipDesc?.Hash) || undefined;
+      const equipName = TextMap.getText(this.lang, item?.ItemName?.Hash);
 
-      tag(this.lang, item?.ItemName?.Hash, "GridFightItems", "gridfight_equip", id, ["item"]);
-      tag(this.lang, equip?.EquipDesc?.Hash, "GridFightEquipment", "gridfight_equip", id, ["item"]);
+      tag(this.lang, item?.ItemName?.Hash, "GridFightItems", "gridfight_equip", id, ["item"], equipName);
+      tag(this.lang, equip?.EquipDesc?.Hash, "GridFightEquipment", "gridfight_equip", id, ["item"], equipName);
       if (elationDesc) {
-        tag(this.lang, elation?.ElationEquipDesc?.Hash, "GridFightElationEquip", "gridfight_equip", id, ["item"]);
+        tag(this.lang, elation?.ElationEquipDesc?.Hash, "GridFightElationEquip", "gridfight_equip", id, ["item"], equipName);
       }
 
       const tags = (equip?.EquipmentTagList || [])
         .map(tagId => {
           const t = tagById[tagId];
           if (!t) return undefined;
-          tag(this.lang, t.EquipTagDesc?.Hash, "GridFightEquipTag", "gridfight_equip", id, ["item"]);
+          tag(this.lang, t.EquipTagDesc?.Hash, "GridFightEquipTag", "gridfight_equip", id, ["item"], equipName);
           return {
             id: t.TagID,
             name: TextMap.getText(this.lang, t.EquipTagDesc?.Hash),
@@ -93,7 +94,7 @@ export class GridFightEquipExtractor {
         .filter((t): t is { id: number; name: string } => !!t);
 
       if (cat?.CategoryName?.Hash) {
-        tag(this.lang, cat.CategoryName.Hash, "GridFightEquipCategoryInfo", "gridfight_equip", id, ["item"]);
+        tag(this.lang, cat.CategoryName.Hash, "GridFightEquipCategoryInfo", "gridfight_equip", id, ["item"], equipName);
       }
 
       const seasonCrafts = crafts.filter(craft => craft.seasonId === seasonId);
@@ -101,7 +102,7 @@ export class GridFightEquipExtractor {
         id,
         configId,
         code: id + "",
-        name: TextMap.getText(this.lang, item?.ItemName?.Hash),
+        name: equipName,
         icon: gridFightUrl(item?.IconPath || ""),
         smallIcon: item?.SmallIconPath ? gridFightUrl(item.SmallIconPath) : undefined,
         desc: desc || elationDesc || undefined,

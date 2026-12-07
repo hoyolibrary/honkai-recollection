@@ -5,11 +5,13 @@ import type { AvatarExRankConfig } from "schema/AvatarExRankConfig";
 import type { AvatarSkillConfig } from "schema/AvatarSkillConfig";
 import TextMap from "../../text";
 import { getUrl } from "../../url";
+import { loadAvatarIdentity } from "./avatarMap";
 
 /** 普通角色奇缘星魂；货币战争的同 ID 配置不能复用本类的描述和参数。 */
 export class AvatarExRankExtractor {
   exRankConfigs: AvatarExRankConfig[] = [];
   avatarSkills: AvatarSkillConfig[] = [];
+  private avatarNameHash = new Map<number, bigint>();
 
   constructor(private lang: string) {}
 
@@ -20,6 +22,12 @@ export class AvatarExRankExtractor {
     ]);
     this.exRankConfigs = JSONBig.parse(ranks);
     this.avatarSkills = JSONBig.parse(skills);
+    const { avatars } = await loadAvatarIdentity(true);
+    for (const avatar of avatars) {
+      if (avatar.AvatarName?.Hash != null) {
+        this.avatarNameHash.set(avatar.AvatarID, avatar.AvatarName.Hash);
+      }
+    }
     await TextMap.loadMap(this.lang);
   }
 
@@ -41,6 +49,10 @@ export class AvatarExRankExtractor {
           type: "AvatarExRankConfig",
         },
         tags: ["avatar", "ex_rank", "skill"],
+        names: {
+          avatar: TextMap.getText(this.lang, this.avatarNameHash.get(row.ACCJKGEKHKP)),
+          ex_rank: TextMap.getHashedText(this.lang, row.OENAMINOLLF),
+        },
       };
       TextMap.setHashedTagInfo(this.lang, row.OENAMINOLLF, tag);
       TextMap.setHashedTagInfo(this.lang, row.NMAHGFAPENI, tag);

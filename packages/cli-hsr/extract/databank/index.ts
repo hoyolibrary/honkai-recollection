@@ -43,19 +43,22 @@ export async function extractNouns(lang: string, rootPath: string) {
       relatedIds: item.RelatedTerms,
     } as HsrNounDesc;
 
+    const names = { noun: ret.name };
     TextMap.setTagInfo(lang, item.NounTitle.Hash, { 
       category: {
         noun: item.ID + "",
         type: "NounAtlas",
       },
-      tags: ["noun"]
+      tags: ["noun"],
+      names,
     });
     TextMap.setTagInfo(lang, item.NounDesc.Hash, { 
       category: {
         noun: item.ID + "",
         type: "NounAtlas",
       },
-      tags: ["noun"]
+      tags: ["noun"],
+      names,
     });
     return ret;
   }

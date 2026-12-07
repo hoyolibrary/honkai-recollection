@@ -87,9 +87,11 @@ export class ChallengeBossExtractor {
         noteChallengeMiss(`ScheduleDataChallengeBoss:${group.ScheduleDataID}`);
       }
 
+      const seasonName = TextMap.getText(this.lang, group.GroupName?.Hash);
       TextMap.setTagInfo(this.lang, group.GroupName?.Hash, {
         category: { challengeboss: seasonId + "", type: "ChallengeBossGroupConfig" },
         tags: ["challenge", "challengeboss"],
+        names: { challengeboss: seasonName },
       });
 
       const tierce =
@@ -97,12 +99,12 @@ export class ChallengeBossExtractor {
       const floors = _.sortBy(
         this.mazeConfigs.filter(maze => maze.GroupID === seasonId),
         "Floor",
-      ).map(maze => this.buildFloor(group, maze, tierce));
+      ).map(maze => this.buildFloor(group, seasonName, maze, tierce));
 
       const season: HsrChallengeBossSeason = {
         id: seasonId,
         code: seasonId + "",
-        name: TextMap.getText(this.lang, group.GroupName?.Hash),
+        name: seasonName,
         icon: getUrl(group.TabPicPath, "dicloud") ?? "",
         poster: getUrl(group.ThemePicPath, "dicloud") || undefined,
         beginTime: schedule?.BeginTime,
@@ -122,11 +124,13 @@ export class ChallengeBossExtractor {
 
   private buildFloor(
     group: ChallengeBossGroupConfig,
+    seasonName: string,
     maze: ChallengeBossMazeConfig,
     tierce?: ChallengeBossMazeTierce,
   ): HsrChallengeBossFloor {
     const seasonId = group.GroupID;
     const mazeExtra = this.mazeExtraMap.get(maze.ID);
+    const floorName = TextMap.getText(this.lang, maze.Name?.Hash);
 
     TextMap.setTagInfo(this.lang, maze.Name?.Hash, {
       category: {
@@ -135,6 +139,7 @@ export class ChallengeBossExtractor {
         type: "ChallengeBossMazeConfig",
       },
       tags: ["challenge", "challengeboss"],
+      names: { challengeboss: seasonName, challengefloor: floorName },
     });
 
     // 层级敌方特性（水温）作用于该层全部节点
@@ -192,7 +197,7 @@ export class ChallengeBossExtractor {
     return {
       id: maze.ID,
       index: maze.Floor,
-      name: TextMap.getText(this.lang, maze.Name?.Hash),
+      name: floorName,
       nodes,
       scoreTargets,
       tierce: tierceData,

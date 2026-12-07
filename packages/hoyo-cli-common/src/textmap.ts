@@ -40,6 +40,44 @@ export interface TextMapTagInfo {
   category: Record<string, string>;
 }
 
+/**
+ * 打标入参。`names` 的键与 `category` 里的 ID 字段同名，
+ * 共享层写成 `${key}_name`（保留原字段大小写）。
+ * 缺名省略；同类 ID 被换成另一个值时更新或清除旧名称；
+ * 同一 ID 再次打标时保留已经取得的有效名称，只在还没有名称时补上。
+ */
+export interface TextMapTagUpdate {
+  tags?: string[];
+  category?: Record<string, string>;
+  names?: Record<string, string | null | undefined>;
+}
+
+function presentName(name: string | null | undefined): string | undefined {
+  if (name == null) return undefined;
+  const trimmed = name.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function applyTagCategory(
+  category: Record<string, string>,
+  incoming: Record<string, string> | undefined,
+  names: Record<string, string | null | undefined> | undefined,
+) {
+  if (!incoming) return;
+  for (const [key, value] of Object.entries(incoming)) {
+    const nameKey = `${key}_name`;
+    const prevId = category[key];
+    const nextName = presentName(names?.[key]);
+    category[key] = value;
+    if (prevId !== undefined && prevId !== value) {
+      if (nextName) category[nameKey] = nextName;
+      else delete category[nameKey];
+    } else if (nextName && !category[nameKey]) {
+      category[nameKey] = nextName;
+    }
+  }
+}
+
 export type TaggedTextMapEntry = {
   id: string;
   text: string;
@@ -175,7 +213,7 @@ export class TextMap<H extends TextHashKey = bigint> {
   setTagInfo(
     lang: string,
     hash: TextHashInput<H> | null | undefined,
-    info: Partial<TextMapTagInfo>,
+    info: TextMapTagUpdate,
   ) {
     if (hash == null) {
       return;
@@ -193,15 +231,13 @@ export class TextMap<H extends TextHashKey = bigint> {
     if (info.tags?.length) {
       tagInfo.tags = _.uniq(tagInfo.tags.concat(info.tags));
     }
-    if (info.category) {
-      Object.assign(tagInfo.category, info.category);
-    }
+    applyTagCategory(tagInfo.category, info.category, info.names);
   }
 
   setHashedTagInfo(
     lang: string,
     text: string | null | undefined,
-    info: Partial<TextMapTagInfo>,
+    info: TextMapTagUpdate,
   ) {
     this.setTagInfo(lang, text != null && text !== "" ? this.hasher.hash(text) : null, info);
   }

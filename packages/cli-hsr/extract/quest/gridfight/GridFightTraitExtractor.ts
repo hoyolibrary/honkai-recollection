@@ -39,15 +39,16 @@ export class GridFightTraitExtractor {
     const buffById = Object.fromEntries(this.buffs.filter(buff => buff.Lv === 1).map(buff => [buff.ID, buff]));
 
     const data = this.traits.map(d => {
-      tag(this.lang, d.TraitName?.Hash, "GridFightTraitBasicInfo", "gridfight_trait", d.ID);
-      tag(this.lang, d.TraitBaseDesc?.Hash, "GridFightTraitBasicInfo", "gridfight_trait", d.ID);
-      tag(this.lang, d.TraitBaseSimpleDesc?.Hash, "GridFightTraitBasicInfo", "gridfight_trait", d.ID);
+      const traitName = TextMap.getText(this.lang, d.TraitName?.Hash);
+      tag(this.lang, d.TraitName?.Hash, "GridFightTraitBasicInfo", "gridfight_trait", d.ID, [], traitName);
+      tag(this.lang, d.TraitBaseDesc?.Hash, "GridFightTraitBasicInfo", "gridfight_trait", d.ID, [], traitName);
+      tag(this.lang, d.TraitBaseSimpleDesc?.Hash, "GridFightTraitBasicInfo", "gridfight_trait", d.ID, [], traitName);
 
       const layers = _.sortBy(layersByTrait[d.ID] || [], l => l.Layer).map(l => {
-        tag(this.lang, l.PropertyDesc?.Hash, "GridFightTraitLayer", "gridfight_trait", d.ID);
+        tag(this.lang, l.PropertyDesc?.Hash, "GridFightTraitLayer", "gridfight_trait", d.ID, [], traitName);
         const buff = buffById[l.MazebuffID];
-        tag(this.lang, buff?.BuffDesc?.Hash, "GridFightTraitMazebuff", "gridfight_trait", d.ID);
-        tag(this.lang, buff?.BuffSimpleDesc?.Hash, "GridFightTraitMazebuff", "gridfight_trait", d.ID);
+        tag(this.lang, buff?.BuffDesc?.Hash, "GridFightTraitMazebuff", "gridfight_trait", d.ID, [], traitName);
+        tag(this.lang, buff?.BuffSimpleDesc?.Hash, "GridFightTraitMazebuff", "gridfight_trait", d.ID, [], traitName);
         return {
           layer: l.Layer,
           quality: l.Quality || "Copper",
@@ -68,7 +69,7 @@ export class GridFightTraitExtractor {
           const effect = effectById[id];
           if (!effect) return undefined;
           const elayers = _.sortBy(effectLayersById[id] || [], x => x.Layer).map(x => {
-            tag(this.lang, x.TraitEffectDesc?.Hash, "GridFightTraitEffectLayerPa", "gridfight_trait", d.ID);
+            tag(this.lang, x.TraitEffectDesc?.Hash, "GridFightTraitEffectLayerPa", "gridfight_trait", d.ID, [], traitName);
             return {
               layer: x.Layer,
               desc: TextMap.getText(this.lang, x.TraitEffectDesc?.Hash) || undefined,
@@ -88,7 +89,7 @@ export class GridFightTraitExtractor {
       return {
         id: d.ID,
         code: d.TraitSearchKey || d.ID + "",
-        name: TextMap.getText(this.lang, d.TraitName?.Hash),
+        name: traitName,
         icon: gridFightUrl(d.IconPath),
         miniIcon: d.MiniIconPath ? gridFightUrl(d.MiniIconPath) : undefined,
         desc: TextMap.getText(this.lang, d.TraitBaseDesc?.Hash),

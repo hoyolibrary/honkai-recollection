@@ -264,6 +264,7 @@ export class AvatarExtractor {
   ): Pick<HsrGameAvatarEnhanceableInfo, "skills" | "seriesSkills"> {
     const skills = mapAvatarSkillList(this.lang, item.skills, item.SkillList, {
       ownerId: item.AvatarID,
+      ownerName: this.avatarMap[item.AvatarID]?.name,
       configType: "AvatarSkillConfig",
     });
 
@@ -327,8 +328,10 @@ export class AvatarExtractor {
         }
         return matches[0];
       });
+      const avatarName = TextMap.getText(this.lang, owner.AvatarName.Hash);
       const skill = mapAvatarSkill(this.lang, rawSkills, {
         ownerId: first.AvatarID,
+        ownerName: avatarName,
         configType: "AvatarSkillConfig",
       })!;
       return {
@@ -343,6 +346,7 @@ export class AvatarExtractor {
             TextMap.setTagInfo(this.lang, row.SpecialTag.Hash, {
               category: { avatar: String(row.AvatarID), avatar_series_skill: String(row.SkillID), type: "AvatarSeriesSkill" },
               tags: ["avatar", "avatar_series_skill", "skill"],
+              names: { avatar: avatarName, avatar_series_skill: skill.name },
             });
           }
           return {
@@ -381,7 +385,8 @@ export class AvatarExtractor {
           avatar: item.AvatarID + "",
           type: "AvatarRankConfig",
         },
-        tags: ["rank"]
+        tags: ["rank"],
+        names: { avatar: this.avatarMap[item.AvatarID]?.name },
       });
     }
 
@@ -434,19 +439,22 @@ export class AvatarExtractor {
         }, {}),
       } as HsrAvatarSkillTree;
 
+      const avatarName = this.avatarMap[item.AvatarID]?.name;
       TextMap.setHashedTagInfo(this.lang, d.PointName, {
         category: {
           avatar: item.AvatarID + "",
           type: "AvatarSkillTreeConfig",
         },
-        tags: ["skilltree"]
+        tags: ["skilltree"],
+        names: { avatar: avatarName },
       });
       TextMap.setHashedTagInfo(this.lang, d.PointDesc, {
         category: {
           avatar: item.AvatarID + "",
           type: "AvatarSkillTreeConfig",
         },
-        tags: ["skilltree"]
+        tags: ["skilltree"],
+        names: { avatar: avatarName },
       });
 
       skillTrees.push(skillTree);

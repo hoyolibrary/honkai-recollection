@@ -65,12 +65,13 @@ export class GridFightPetPalExtractor {
     }
     const groupsByPartner = _.groupBy(this.handbook, d => d.PetPalID);
     return _.sortBy(this.petPals.map(d => {
-      tag(this.lang, d.Name.Hash, "GridFightPetPal", "gridfight_pet_pal", d.ID);
-      tag(this.lang, d.Desc?.Hash, "GridFightPetPal", "gridfight_pet_pal", d.ID);
+      const petName = TextMap.getText(this.lang, d.Name.Hash);
+      tag(this.lang, d.Name.Hash, "GridFightPetPal", "gridfight_pet_pal", d.ID, [], petName);
+      tag(this.lang, d.Desc?.Hash, "GridFightPetPal", "gridfight_pet_pal", d.ID, [], petName);
       return {
         id: d.ID,
         code: d.ID + "",
-        name: TextMap.getText(this.lang, d.Name.Hash),
+        name: petName,
         desc: d.Desc ? TextMap.getText(this.lang, d.Desc.Hash) : undefined,
         icon: gridFightUrl(d.Icon),
         headImage: gridFightUrl(d.HeadImage),

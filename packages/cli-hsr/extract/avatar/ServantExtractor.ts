@@ -61,7 +61,8 @@ export class ServantExtractor {
           servant: d.ServantID + "",
           type: "AvatarServantConfig",
         },
-        tags: ["servant"]
+        tags: ["servant"],
+        names: { servant: servant.name },
       });
 
       return servant;
@@ -108,6 +109,7 @@ export class ServantExtractor {
     return {
       skills: mapAvatarSkillList(this.lang, item.skills, item.SkillIDList, {
         ownerId: item.ServantID,
+        ownerName: this.servantMap[item.ServantID]?.name,
         configType: "AvatarServantSkillConfig",
         categoryKey: "servant",
         includeCode: false,

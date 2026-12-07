@@ -11,6 +11,7 @@ export type {
   TextHasher,
   TextMapOptions,
   TextMapTagInfo,
+  TextMapTagUpdate,
   TaggedTextMapEntry,
   DiscoverTextMapLangsResult,
   TextMapFileMatch,

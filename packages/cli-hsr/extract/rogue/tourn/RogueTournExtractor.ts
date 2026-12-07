@@ -213,41 +213,47 @@ export class RogueTournExtractor {
         unlockDetail: unlockDetailText,
       } as HsrRoguePersona;
 
+      const personaNames = { roguePersona: persona.name };
       // 设置文本标签信息
       TextMap.setTagInfo(this.lang, d.MJOOFPBABEA?.Hash, {
         category: {
           roguePersona: d.KLOEJIMMPJM + "",
           type: "RoguePersonaStyle",
         },
-        tags: ["rogue-tourn"]
+        tags: ["rogue-tourn"],
+        names: personaNames,
       });
       TextMap.setTagInfo(this.lang, d.DDGDJCKKHPH?.Hash, {
         category: {
           roguePersona: d.KLOEJIMMPJM + "",
           type: "RoguePersonaStyle",
         },
-        tags: ["rogue-tourn"]
+        tags: ["rogue-tourn"],
+        names: personaNames,
       });
       TextMap.setTagInfo(this.lang, d.NMAHGFAPENI?.Hash, {
         category: {
           roguePersona: d.KLOEJIMMPJM + "",
           type: "RoguePersonaStyle",
         },
-        tags: ["rogue-tourn"]
+        tags: ["rogue-tourn"],
+        names: personaNames,
       });
       TextMap.setTagInfo(this.lang, d.PJNNPOKJEFD?.Hash, {
         category: {
           roguePersona: d.KLOEJIMMPJM + "",
           type: "RoguePersonaStyle",
         },
-        tags: ["rogue-tourn"]
+        tags: ["rogue-tourn"],
+        names: personaNames,
       });
       TextMap.setTagInfo(this.lang, d.FBOICELIKNJ?.Hash, {
         category: {
           roguePersona: d.KLOEJIMMPJM + "",
           type: "RoguePersonaStyle",
         },
-        tags: ["rogue-tourn"]
+        tags: ["rogue-tourn"],
+        names: personaNames,
       });
 
       if (d.JJKLIJNFIBB) {
@@ -258,7 +264,8 @@ export class RogueTournExtractor {
               roguePersona: d.KLOEJIMMPJM + "",
               type: "RogueTournUnlock",
             },
-            tags: ["rogue-tourn", "unlock"]
+            tags: ["rogue-tourn", "unlock"],
+            names: personaNames,
           });
         }
       }
@@ -298,12 +305,14 @@ export class RogueTournExtractor {
         const unlock = displays.get(row.UnlockDisplayID);
         const image = images.get(row.ImageID);
 
+        const eventName = TextMap.getText(this.lang, row.EventTitle.Hash);
         TextMap.setTagInfo(this.lang, row.EventTitle.Hash, {
           category: {
             rogue_tourn_event: String(row.EventHandbookID),
             type: "RogueTournHandBookEvent",
           },
           tags: ["rogue_tourn_event"],
+          names: { rogue_tourn_event: eventName },
         });
         for (const display of [type, unlock]) {
           if (!display) continue;
@@ -319,7 +328,7 @@ export class RogueTournExtractor {
         return {
           id: row.EventHandbookID,
           code: String(row.EventHandbookID),
-          name: TextMap.getText(this.lang, row.EventTitle.Hash),
+          name: eventName,
           icon: image ? getUrl(image.ImagePath, "dicloud") : undefined,
           typeDisplayId: row.TypeDisplayID,
           typeName: type ? TextMap.getText(this.lang, type.DisplayContent.Hash) : undefined,
@@ -386,6 +395,7 @@ export class RogueTournExtractor {
     const convertEffect = (
       effectId: number,
       miracleId: number,
+      miracleName: string,
     ): HsrRogueMiracleEffect | undefined => {
       const e = effectMap.get(effectId);
       if (!e) return undefined;
@@ -397,12 +407,14 @@ export class RogueTournExtractor {
         dynamicHint: TextMap.getText(this.lang, e.MiracleDynamicHint?.Hash ?? null),
       };
 
+      const miracleNames = { rogueMiracle: miracleName };
       TextMap.setTagInfo(this.lang, e.MiracleDesc?.Hash ?? null, {
         category: {
           rogueMiracle: miracleId + "",
           type: "RogueMiracleEffect",
         },
         tags: ["rogue-tourn", "miracle"],
+        names: miracleNames,
       });
       TextMap.setTagInfo(this.lang, e.MiracleDynamicHint?.Hash ?? null, {
         category: {
@@ -410,6 +422,7 @@ export class RogueTournExtractor {
           type: "RogueMiracleEffect",
         },
         tags: ["rogue-tourn", "miracle"],
+        names: miracleNames,
       });
 
       return effect;
@@ -419,13 +432,16 @@ export class RogueTournExtractor {
       miracleId: number,
       display: MiracleDisplay | undefined,
       type: string,
+      miracleName: string,
     ) => {
+      const miracleNames = { rogueMiracle: miracleName };
       TextMap.setTagInfo(this.lang, display?.MiracleName?.Hash ?? null, {
         category: {
           rogueMiracle: miracleId + "",
           type,
         },
         tags: ["rogue-tourn", "miracle"],
+        names: miracleNames,
       });
       TextMap.setTagInfo(this.lang, display?.MiracleBGDesc?.Hash ?? null, {
         category: {
@@ -433,6 +449,7 @@ export class RogueTournExtractor {
           type,
         },
         tags: ["rogue-tourn", "miracle"],
+        names: miracleNames,
       });
     };
 
@@ -484,10 +501,10 @@ export class RogueTournExtractor {
           desc,
           icon: getUrl(display?.MiracleIconPath ?? "", "dicloud"),
           figureIcon: getUrl(display?.MiracleFigureIconPath ?? "", "dicloud"),
-          effect: convertEffect(primary.MiracleEffectID, primary.MiracleID),
+          effect: convertEffect(primary.MiracleEffectID, primary.MiracleID, name),
         };
 
-        tagMiracleText(primary.MiracleID, display, "RogueTournHandbookMiracle");
+        tagMiracleText(primary.MiracleID, display, "RogueTournHandbookMiracle", name);
         emittedIds.add(primary.MiracleID);
         data.push(miracle);
       }
@@ -517,10 +534,10 @@ export class RogueTournExtractor {
         desc,
         icon: getUrl(display?.MiracleIconPath ?? "", "dicloud"),
         figureIcon: getUrl(display?.MiracleFigureIconPath ?? "", "dicloud"),
-        effect: convertEffect(m.MiracleEffectID, m.MiracleID),
+        effect: convertEffect(m.MiracleEffectID, m.MiracleID, name),
       };
 
-      tagMiracleText(m.MiracleID, display, "RogueTournMiracle");
+      tagMiracleText(m.MiracleID, display, "RogueTournMiracle", name);
       emittedIds.add(m.MiracleID);
       data.push(miracle);
     }

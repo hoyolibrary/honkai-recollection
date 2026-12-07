@@ -87,9 +87,11 @@ export class ChallengeStoryExtractor {
       const schedule = this.scheduleMap.get(group.ScheduleDataID);
       const time = resolveChallengeScheduleTime(schedule, group.ScheduleDataID, "ScheduleDataChallengeStory");
 
+      const seasonName = TextMap.getText(this.lang, group.GroupName.Hash);
       TextMap.setTagInfo(this.lang, group.GroupName.Hash, {
         category: { challengestory: seasonId + "", type: "ChallengeStoryGroupConfig" },
         tags: ["challenge", "challengestory"],
+        names: { challengestory: seasonName },
       });
 
       const tierce =
@@ -97,7 +99,7 @@ export class ChallengeStoryExtractor {
       const floors = _.sortBy(
         this.mazeConfigs.filter(maze => maze.GroupID === seasonId),
         "Floor",
-      ).map(maze => this.buildFloor(seasonId, maze, tierce));
+      ).map(maze => this.buildFloor(seasonId, seasonName, maze, tierce));
 
       // Normal 期（2001–2010）Group.MazeBuffID 为真实天气；Fever 期指向无文本占位 buff
       // （天气已由主题/可选 buff 系统取代，游戏内不展示），名称与描述皆空时不输出
@@ -106,7 +108,7 @@ export class ChallengeStoryExtractor {
       const season: HsrChallengeStorySeason = {
         id: seasonId,
         code: seasonId + "",
-        name: TextMap.getText(this.lang, group.GroupName.Hash),
+        name: seasonName,
         icon: getUrl(group.TabPicPath, "dicloud") ?? "",
         poster: getUrl(group.ThemePicPath, "dicloud") || undefined,
         beginTime: time.beginTime,
@@ -135,10 +137,12 @@ export class ChallengeStoryExtractor {
 
   private buildFloor(
     seasonId: number,
+    seasonName: string,
     maze: ChallengeStoryMazeConfig,
     tierce?: ChallengeStoryMazeTierce,
   ): HsrChallengeStoryFloor {
     const mazeExtra = this.mazeExtraMap.get(maze.ID);
+    const floorName = TextMap.getText(this.lang, maze.Name.Hash);
 
     TextMap.setTagInfo(this.lang, maze.Name.Hash, {
       category: {
@@ -147,6 +151,7 @@ export class ChallengeStoryExtractor {
         type: "ChallengeStoryMazeConfig",
       },
       tags: ["challenge", "challengestory"],
+      names: { challengestory: seasonName, challengefloor: floorName },
     });
 
     // 层级 MazeBuffID 与期级同源（Normal 期为天气、Fever 期为无文本占位），节点不挂敌方特性
@@ -198,7 +203,7 @@ export class ChallengeStoryExtractor {
     return {
       id: maze.ID,
       index: maze.Floor,
-      name: TextMap.getText(this.lang, maze.Name.Hash),
+      name: floorName,
       nodes,
       turnLimit: mazeExtra?.TurnLimit,
       clearScore: mazeExtra?.ClearScore,

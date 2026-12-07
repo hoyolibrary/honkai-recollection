@@ -62,6 +62,10 @@ export class BookExtractor {
   }
 
   getBooks() {
+    const seriesNameById = new Map(this.bookSeries.map(row => [
+      row.BookSeriesID,
+      TextMap.getText(this.lang, row.BookSeries?.Hash),
+    ]));
     const items = this.bookItems.reduce<Record<number, ItemConfig>>((acc, cur) => {
       acc[cur.ID] = cur;
       return acc;
@@ -75,6 +79,7 @@ export class BookExtractor {
       }
 
       const book = getExtractedItem<HsrBook>(item, this.lang);
+      const itemName = TextMap.getText(this.lang, item.ItemName?.Hash);
       book.icon = getUrl(item.ItemIconPath, "dicloud")!;
       Object.assign(book, {
         id: d.BookID,
@@ -87,12 +92,14 @@ export class BookExtractor {
         notItem,
       });
 
+      const itemNames = { item: itemName };
       TextMap.setTagInfo(this.lang, item.ItemName?.Hash, {
         category: {
           item: item.ID + "",
           type: "ItemConfigBook",
         },
         tags: ["item", "book"],
+        names: itemNames,
       });
       TextMap.setTagInfo(this.lang, item.ItemDesc?.Hash, {
         category: {
@@ -100,6 +107,7 @@ export class BookExtractor {
           type: "ItemConfigBook",
         },
         tags: ["item", "book"],
+        names: itemNames,
       });
       TextMap.setTagInfo(this.lang, item.ItemBGDesc?.Hash, {
         category: {
@@ -107,24 +115,23 @@ export class BookExtractor {
           type: "ItemConfigBook",
         },
         tags: ["item", "book"],
+        names: itemNames,
       });
 
 
 
-      TextMap.setTagInfo(this.lang, d.BookInsideName?.Hash, {
-        category: {
-          book: d.BookID + "",
-          type: "LocalbookConfig",
-        },
-        tags: ["book"]
-      });
-      TextMap.setTagInfo(this.lang, d.BookContent?.Hash, {
-        category: {
-          book: d.BookID + "",
-          type: "LocalbookConfig",
-        },
-        tags: ["book"]
-      });
+      const bookCategory: Record<string, string> = {
+        book: d.BookID + "",
+        type: "LocalbookConfig",
+      };
+      const bookNames: Record<string, string | undefined> = { book: book.name };
+      if (seriesNameById.has(d.BookSeriesID)) {
+        bookCategory.bookSeries = d.BookSeriesID + "";
+        bookNames.bookSeries = seriesNameById.get(d.BookSeriesID);
+      }
+      const bookTag = { category: bookCategory, tags: ["book"], names: bookNames };
+      TextMap.setTagInfo(this.lang, d.BookInsideName?.Hash, bookTag);
+      TextMap.setTagInfo(this.lang, d.BookContent?.Hash, bookTag);
 
       this.booksMap[book.id] = book;
       return book;
@@ -149,19 +156,22 @@ export class BookExtractor {
         bookIds: _.sortBy(books, b => b.BookSeriesInsideID).map(b => b.BookID),
       };
 
+      const seriesNames = { bookSeries: bookSeries.name };
       TextMap.setTagInfo(this.lang, d.BookSeries?.Hash, {
         category: {
           bookSeries: d.BookSeriesID + "",
           type: "BookSeriesConfig",
         },
-        tags: ["book"]
+        tags: ["book"],
+        names: seriesNames,
       });
       TextMap.setTagInfo(this.lang, d.BookSeriesComments?.Hash, {
         category: {
           bookSeries: d.BookSeriesID + "",
           type: "BookSeriesConfig",
         },
-        tags: ["book"]
+        tags: ["book"],
+        names: seriesNames,
       });
       return bookSeries;
     });

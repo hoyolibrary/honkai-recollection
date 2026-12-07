@@ -74,10 +74,12 @@ export class ChallengeMazeExtractor {
       const time = resolveChallengeScheduleTime(schedule, group.ScheduleDataID!, "ScheduleDataChallengeMaze");
 
       // 最新期行缺失 GroupName 键（如 1035），期名输出空串，前端按期号兜底
+      const seasonName = TextMap.getText(this.lang, group.GroupName?.Hash);
       if (group.GroupName) {
         TextMap.setTagInfo(this.lang, group.GroupName.Hash, {
           category: { challengemaze: seasonId + "", type: "ChallengeGroupConfig" },
           tags: ["challenge", "challengemaze"],
+          names: { challengemaze: seasonName },
         });
       }
 
@@ -86,12 +88,12 @@ export class ChallengeMazeExtractor {
       const floors = _.sortBy(
         this.mazeConfigs.filter(maze => maze.GroupID === seasonId),
         "Floor",
-      ).map(maze => this.buildFloor(seasonId, maze, tierce));
+      ).map(maze => this.buildFloor(seasonId, seasonName, maze, tierce));
 
       const season: HsrChallengeMazeSeason = {
         id: seasonId,
         code: seasonId + "",
-        name: TextMap.getText(this.lang, group.GroupName?.Hash),
+        name: seasonName,
         icon: getUrl(group.TabPicPath, "dicloud") ?? "",
         poster: getUrl(group.ThemePicPath, "dicloud") || undefined,
         beginTime: time.beginTime,
@@ -109,9 +111,11 @@ export class ChallengeMazeExtractor {
 
   private buildFloor(
     seasonId: number,
+    seasonName: string,
     maze: ChallengeMazeConfig,
     tierce?: ChallengeMazeTierce,
   ): HsrChallengeMazeFloor {
+    const floorName = TextMap.getText(this.lang, maze.Name.Hash);
     TextMap.setTagInfo(this.lang, maze.Name.Hash, {
       category: {
         challengemaze: seasonId + "",
@@ -119,6 +123,7 @@ export class ChallengeMazeExtractor {
         type: "ChallengeMazeConfig",
       },
       tags: ["challenge", "challengemaze"],
+      names: { challengemaze: seasonName, challengefloor: floorName },
     });
 
     const starTargets = maze.ChallengeTargetID.flatMap(id =>
@@ -170,7 +175,7 @@ export class ChallengeMazeExtractor {
     return {
       id: maze.ID,
       index: maze.Floor ?? 0,
-      name: TextMap.getText(this.lang, maze.Name.Hash),
+      name: floorName,
       nodes,
       starTargets,
       tierce: tierceData,

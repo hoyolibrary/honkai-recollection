@@ -23,12 +23,14 @@ export async function extractItemsData(lang: string, rootPath: string) {
 
   const items = itemConfigs.map(item =>
     getExtractedItem(item, lang, (item, data) => {
+      const names = { item: data.name };
       TextMap.setTagInfo(lang, item.ItemName?.Hash, {
         category: {
           item: item.ID + "",
           type: "ItemConfig",
         },
         tags: ["item"],
+        names,
       });
       TextMap.setTagInfo(lang, item.ItemDesc?.Hash, {
         category: {
@@ -36,6 +38,7 @@ export async function extractItemsData(lang: string, rootPath: string) {
           type: "ItemConfig",
         },
         tags: ["item"],
+        names,
       });
       TextMap.setTagInfo(lang, item.ItemBGDesc?.Hash, {
         category: {
@@ -43,6 +46,7 @@ export async function extractItemsData(lang: string, rootPath: string) {
           type: "ItemConfig",
         },
         tags: ["item"],
+        names,
       });
 
       if (item.ItemSubType == "PlayerOutfit") {

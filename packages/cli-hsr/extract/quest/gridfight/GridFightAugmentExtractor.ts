@@ -24,12 +24,13 @@ export class GridFightAugmentExtractor {
     const seasonsByAugment = _.groupBy(this.seasons, s => s.AugmentID);
 
     const data = this.augments.flatMap(d => {
-      tag(this.lang, d.HexName?.Hash, "GridFightAugment", "gridfight_augment", d.ID);
-      tag(this.lang, d.HexDesc?.Hash, "GridFightAugment", "gridfight_augment", d.ID);
+      const augmentName = TextMap.getText(this.lang, d.HexName?.Hash);
+      tag(this.lang, d.HexName?.Hash, "GridFightAugment", "gridfight_augment", d.ID, [], augmentName);
+      tag(this.lang, d.HexDesc?.Hash, "GridFightAugment", "gridfight_augment", d.ID, [], augmentName);
       const augment: HsrGridFightAugment = {
         id: d.ID,
         code: d.AugmentSearchKey || d.ID + "",
-        name: TextMap.getText(this.lang, d.HexName?.Hash),
+        name: augmentName,
         icon: gridFightUrl(d.IconPath),
         miniIcon: d.MiniIconPath ? gridFightUrl(d.MiniIconPath) : undefined,
         desc: TextMap.getText(this.lang, d.HexDesc?.Hash),

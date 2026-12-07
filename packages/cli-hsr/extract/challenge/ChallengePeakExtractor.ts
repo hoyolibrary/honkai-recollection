@@ -98,19 +98,21 @@ export class ChallengePeakExtractor {
       const seasonId = group.ID;
       const bossRow = this.bossMap.get(group.BossLevelID);
 
+      const seasonName = TextMap.getText(this.lang, group.Title.Hash);
       TextMap.setTagInfo(this.lang, group.Title.Hash, {
         category: { challengepeak: seasonId + "", type: "ChallengePeakGroupConfig" },
         tags: ["challenge", "challengepeak"],
+        names: { challengepeak: seasonName },
       });
 
       const floors = [...group.PreLevelIDList, group.BossLevelID].map((levelId, i) =>
-        this.buildFloor(seasonId, levelId, i + 1),
+        this.buildFloor(seasonId, seasonName, levelId, i + 1),
       );
 
       const season: HsrChallengePeakSeason = {
         id: seasonId,
         code: seasonId + "",
-        name: TextMap.getText(this.lang, group.Title.Hash),
+        name: seasonName,
         icon: getUrl(group.ThemeIconPicPath, "dicloud") ?? "",
         poster: getUrl(group.ThemePosterTabPicPath, "dicloud") || undefined,
         // Boss 层可选增益插件（三选一），单组（9 期均有 Boss 行）
@@ -118,7 +120,7 @@ export class ChallengePeakExtractor {
           (bossRow?.BuffList ?? []).flatMap(id => flat(parseChallengeBuff(this.lang, id))),
         ],
         badges: (this.badgeMap.get(seasonId) ?? []).map(badge =>
-          this.buildBadge(seasonId, badge),
+          this.buildBadge(seasonId, seasonName, badge),
         ),
         hasInvasion: hasSeasonInvasion(floors),
         floors,
@@ -127,7 +129,8 @@ export class ChallengePeakExtractor {
     });
   }
 
-  private buildBadge(seasonId: number, badge: ChallengeBadgeConfig): HsrChallengeBadge {
+  private buildBadge(seasonId: number, seasonName: string, badge: ChallengeBadgeConfig): HsrChallengeBadge {
+    const badgeName = TextMap.getText(this.lang, badge.Name.Hash);
     TextMap.setTagInfo(this.lang, badge.Name.Hash, {
       category: {
         challengepeak: seasonId + "",
@@ -135,17 +138,19 @@ export class ChallengePeakExtractor {
         type: "ChallengeBadgeConfig",
       },
       tags: ["challenge", "challengepeak"],
+      names: { challengepeak: seasonName, challengebadge: badgeName },
     });
 
     return {
       level: badge.ChallengePeakLevel ?? "",
-      name: TextMap.getText(this.lang, badge.Name.Hash),
+      name: badgeName,
       icon: getUrl(badge.IconMiddlePath, "dicloud") || undefined,
     };
   }
 
   private buildFloor(
     seasonId: number,
+    seasonName: string,
     levelId: number,
     floorIndex: number,
   ): HsrChallengePeakFloor {
@@ -156,6 +161,7 @@ export class ChallengePeakExtractor {
     }
     const boss = this.bossMap.get(levelId);
 
+    const floorName = TextMap.getText(this.lang, config.Title.Hash);
     TextMap.setTagInfo(this.lang, config.Title.Hash, {
       category: {
         challengepeak: seasonId + "",
@@ -163,6 +169,7 @@ export class ChallengePeakExtractor {
         type: "ChallengePeakConfig",
       },
       tags: ["challenge", "challengepeak"],
+      names: { challengepeak: seasonName, challengefloor: floorName },
     });
 
     // 每层单节点：弱点/敌方特性/关卡都挂在层配置上，不拆上下半
@@ -180,6 +187,7 @@ export class ChallengePeakExtractor {
     // Boss 层的绝境难度（HardEventIDList 为独立 Stage，敌人同款但等级更高）
     let hard: HsrChallengePeakFloor["hard"];
     if (boss) {
+      const hardName = TextMap.getText(this.lang, boss.HardTitle.Hash);
       TextMap.setTagInfo(this.lang, boss.HardTitle.Hash, {
         category: {
           challengepeak: seasonId + "",
@@ -187,10 +195,11 @@ export class ChallengePeakExtractor {
           type: "ChallengePeakBossConfig",
         },
         tags: ["challenge", "challengepeak"],
+        names: { challengepeak: seasonName, challengefloor: hardName },
       });
       const hardTargets = this.parseTargets([boss.HardTarget], seasonId);
       hard = {
-        title: TextMap.getText(this.lang, boss.HardTitle.Hash),
+        title: hardName,
         enemyBuffs: boss.HardTagList.flatMap(id => flat(parseChallengeBuff(this.lang, id))),
         stages: this.buildStages(boss.HardEventIDList),
         colorMedalTarget: boss.ColorMedalTarget,
@@ -202,7 +211,7 @@ export class ChallengePeakExtractor {
     return {
       id: config.ID,
       index: floorIndex,
-      name: TextMap.getText(this.lang, config.Title.Hash),
+      name: floorName,
       nodes: [node],
       progressValues: config.ProgressValueList,
       hpProgressValues: config.HPProgressValueList,

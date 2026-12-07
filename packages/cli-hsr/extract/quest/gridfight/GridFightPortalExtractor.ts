@@ -30,12 +30,13 @@ export class GridFightPortalExtractor {
     const seasonsByPortal = _.groupBy(this.seasons, s => s.PortalID);
     const npcById = Object.fromEntries(this.npcs.map(n => [n.ID, n]));
     const presents = this.presents.map(p => {
-      tag(this.lang, p.PresentName?.Hash, "GridFightPresentConfig", "gridfight_portal", p.ID);
-      tag(this.lang, p.PresentDesc?.Hash, "GridFightPresentConfig", "gridfight_portal", p.ID);
+      const presentName = TextMap.getText(this.lang, p.PresentName?.Hash);
+      tag(this.lang, p.PresentName?.Hash, "GridFightPresentConfig", "gridfight_portal", p.ID, [], presentName);
+      tag(this.lang, p.PresentDesc?.Hash, "GridFightPresentConfig", "gridfight_portal", p.ID, [], presentName);
       return {
         id: p.ID,
         code: p.ID + "",
-        name: TextMap.getText(this.lang, p.PresentName?.Hash),
+        name: presentName,
         desc: TextMap.getText(this.lang, p.PresentDesc?.Hash),
         bonusId: p.BonusID,
         shortenType: p.ShortenType,
@@ -43,15 +44,16 @@ export class GridFightPortalExtractor {
     });
 
     const data = this.portals.flatMap(d => {
-      tag(this.lang, d.PortalBuffTitle?.Hash, "GridFightPortalBuff", "gridfight_portal", d.ID);
-      tag(this.lang, d.PortalBuffDesc?.Hash, "GridFightPortalBuff", "gridfight_portal", d.ID);
+      const portalName = TextMap.getText(this.lang, d.PortalBuffTitle?.Hash);
+      tag(this.lang, d.PortalBuffTitle?.Hash, "GridFightPortalBuff", "gridfight_portal", d.ID, [], portalName);
+      tag(this.lang, d.PortalBuffDesc?.Hash, "GridFightPortalBuff", "gridfight_portal", d.ID, [], portalName);
 
       const npcs = (d.ShowNpcIDList || [])
         .map(id => {
           const n = npcById[id];
           if (!n) return undefined;
-          tag(this.lang, n.NpcName?.Hash, "GridFightNpcConfig", "gridfight_portal", d.ID);
-          tag(this.lang, n.NpcDesc?.Hash, "GridFightNpcConfig", "gridfight_portal", d.ID);
+          tag(this.lang, n.NpcName?.Hash, "GridFightNpcConfig", "gridfight_portal", d.ID, [], portalName);
+          tag(this.lang, n.NpcDesc?.Hash, "GridFightNpcConfig", "gridfight_portal", d.ID, [], portalName);
           return {
             id: n.ID,
             code: n.ID + "",
@@ -66,7 +68,7 @@ export class GridFightPortalExtractor {
       const portal: HsrGridFightPortal = {
         id: d.ID,
         code: d.ID + "",
-        name: TextMap.getText(this.lang, d.PortalBuffTitle?.Hash),
+        name: portalName,
         icon: gridFightUrl(d.IconPath),
         desc: TextMap.getText(this.lang, d.PortalBuffDesc?.Hash),
         params: d.EffectParamList?.length ? values(d.EffectParamList) : undefined,

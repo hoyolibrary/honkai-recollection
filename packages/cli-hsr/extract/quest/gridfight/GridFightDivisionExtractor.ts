@@ -78,9 +78,10 @@ export class GridFightDivisionExtractor {
       const diffs = _.sortBy(diffByLevel[stage?.EnemyDifficultyLevel || 0] || [], d => d.ChapterID);
       const binary = binaryById[stage?.BinaryNodeDiffAddRule || 0] || [];
 
-      tag(this.lang, info.DivisionName?.Hash, "GridFightDivisionInfo", "gridfight_division", info.ID);
-      tag(this.lang, show?.DivisionName?.Hash, "GridFightDivisionLevelShow", "gridfight_division", info.ID);
-      tag(this.lang, show?.DivisionAbbr?.Hash, "GridFightDivisionLevelShow", "gridfight_division", info.ID);
+      const divisionName = TextMap.getText(this.lang, show?.DivisionName?.Hash || info.DivisionName?.Hash);
+      tag(this.lang, info.DivisionName?.Hash, "GridFightDivisionInfo", "gridfight_division", info.ID, [], divisionName);
+      tag(this.lang, show?.DivisionName?.Hash, "GridFightDivisionLevelShow", "gridfight_division", info.ID, [], divisionName);
+      tag(this.lang, show?.DivisionAbbr?.Hash, "GridFightDivisionLevelShow", "gridfight_division", info.ID, [], divisionName);
 
       const environmentDescs = (stage?.EnvironmentDescList || [])
         .map(key => TextMap.getHashedText(this.lang, key))
@@ -93,13 +94,14 @@ export class GridFightDivisionExtractor {
         TextMap.setHashedTagInfo(this.lang, key, {
           category: { gridfight_division: info.ID + "", type: "GridFightDivisionStage" },
           tags: ["gridfight_division"],
+          names: { gridfight_division: divisionName },
         });
       }
 
       return {
         id: info.ID,
         code: info.ID + "",
-        name: TextMap.getText(this.lang, show?.DivisionName?.Hash || info.DivisionName?.Hash),
+        name: divisionName,
         icon: gridFightUrl(show?.DivisionIcon || info.DivisionIcon),
         seasonId: info.SeasonID,
         progress: info.Progress,
@@ -143,12 +145,13 @@ export class GridFightDivisionExtractor {
   getAffixList(): HsrGridFightAffix[] {
     return _.sortBy(
       this.affixes.map(d => {
-        tag(this.lang, d.AffixName?.Hash, "GridFightAffixConfig", "gridfight_affix", d.ID);
-        tag(this.lang, d.AffixDesc?.Hash, "GridFightAffixConfig", "gridfight_affix", d.ID);
+        const affixName = TextMap.getText(this.lang, d.AffixName?.Hash);
+        tag(this.lang, d.AffixName?.Hash, "GridFightAffixConfig", "gridfight_affix", d.ID, [], affixName);
+        tag(this.lang, d.AffixDesc?.Hash, "GridFightAffixConfig", "gridfight_affix", d.ID, [], affixName);
         return {
           id: d.ID,
           code: d.ID + "",
-          name: TextMap.getText(this.lang, d.AffixName?.Hash),
+          name: affixName,
           icon: gridFightUrl(d.IconPath),
           desc: TextMap.getText(this.lang, d.AffixDesc?.Hash),
           params: d.EffectParamList?.length ? values(d.EffectParamList) : undefined,
@@ -164,11 +167,12 @@ export class GridFightDivisionExtractor {
     const seasonsByCamp = _.groupBy(this.campSeasons, s => s.CampID);
     return _.sortBy(
       this.camps.flatMap(d => {
-        tag(this.lang, d.CampName?.Hash, "GridFightCamp", "gridfight_camp", d.ID);
+        const campName = TextMap.getText(this.lang, d.CampName?.Hash);
+        tag(this.lang, d.CampName?.Hash, "GridFightCamp", "gridfight_camp", d.ID, [], campName);
         const camp = {
           id: d.ID,
           code: d.ID + "",
-          name: TextMap.getText(this.lang, d.CampName?.Hash),
+          name: campName,
           icon: gridFightUrl(d.IconPath),
           monsterIds: d.MonsterList,
           battleAreaIds: d.BattleAreaList,

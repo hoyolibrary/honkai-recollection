@@ -70,19 +70,22 @@ export class LightconeExtractor {
         desc: TextMap.getText(this.lang, item.ItemBGDesc?.Hash),
       } as HsrLightconeSimple;
 
+      const lightconeNames = { lightcone: lightcone.name };
       TextMap.setTagInfo(this.lang, d.EquipmentName?.Hash, {
         category: {
           lightcone: d.EquipmentID + "",
           type: "EquipmentConfig",
         },
-        tags: ["lightcone", "item"]
+        tags: ["lightcone", "item"],
+        names: lightconeNames,
       });
       TextMap.setTagInfo(this.lang, item.ItemBGDesc?.Hash, {
         category: {
           lightcone: d.EquipmentID + "",
           type: "ItemConfigEquipment",
         },
-        tags: ["lightcone", "item"]
+        tags: ["lightcone", "item"],
+        names: lightconeNames,
       });
 
       return lightcone;
@@ -129,19 +132,22 @@ export class LightconeExtractor {
       levels: levels,
     } as HsrLightconeSkill;
 
+    const lightconeNames = { lightcone: this.lightconeMap[equipmentId]?.name };
     TextMap.setTagInfo(this.lang, d.SkillName?.Hash, {
       category: {
         lightcone: equipmentId + "",
         type: "EquipmentSkillConfig",
       },
-      tags: ["skill"]
+      tags: ["skill"],
+      names: lightconeNames,
     });
     TextMap.setTagInfo(this.lang, d.SkillDesc?.Hash, {
       category: {
         lightcone: equipmentId + "",
         type: "EquipmentSkillConfig",
       },
-      tags: ["skill"]
+      tags: ["skill"],
+      names: lightconeNames,
     });
     return skill;
   }

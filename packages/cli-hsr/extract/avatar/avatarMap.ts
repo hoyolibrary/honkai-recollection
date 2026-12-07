@@ -42,6 +42,8 @@ export interface MapAvatarSkillOptions {
   configType: string;
   categoryKey?: string;
   tags?: string[];
+  /** 所属实体在当前语言的名称，写入 `${categoryKey}_name` */
+  ownerName?: string;
   /** 为 false 时不写 code（忆灵原逻辑） */
   includeCode?: boolean;
   /** 为 true 时 bp/sp ≤ 0 不输出（棋子） */
@@ -107,12 +109,14 @@ export function mapAvatarSimple(
     TextMap.setTagInfo(lang, avatar.AvatarName.Hash, {
       category: { [categoryKey]: id + "", type: options.nameType ?? "AvatarConfig" },
       tags,
+      names: { [categoryKey]: simple.name },
     });
   }
   if (item?.ItemBGDesc?.Hash) {
     TextMap.setTagInfo(lang, item.ItemBGDesc.Hash, {
       category: { [categoryKey]: id + "", type: options.descType ?? "ItemConfigAvatar" },
       tags,
+      names: { [categoryKey]: simple.name },
     });
   }
 
@@ -173,6 +177,7 @@ export function mapAvatarSkill(
     TextMap.setTagInfo(lang, hash, {
       category: { [categoryKey]: options.ownerId + "", type: options.configType },
       tags,
+      names: { [categoryKey]: options.ownerName },
     });
   }
 

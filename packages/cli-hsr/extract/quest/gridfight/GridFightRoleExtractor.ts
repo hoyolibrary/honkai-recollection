@@ -132,9 +132,9 @@ export class GridFightRoleExtractor {
     } as HsrGridFightRoleSimple;
 
     const starRows = _.sortBy(this.starsByRole[d.ID] || [], s => s.Star);
-    const stars = starRows.map(star => this.mapStar(d, star));
+    const stars = starRows.map(star => this.mapStar(d, star, role.name));
     const ranks = (d.BackendRankList || [])
-      .map(id => this.mapRank(d.ID, id))
+      .map(id => this.mapRank(d.ID, id, role.name))
       .filter((r): r is HsrGridFightRank => !!r);
     const recommendEquips = this.mapRecommend(d.ID);
 
@@ -147,7 +147,7 @@ export class GridFightRoleExtractor {
     };
   }
 
-  private mapStar(role: GridFightRoleBasicInfo, star: GridFightRoleStar): HsrGridFightRoleStar {
+  private mapStar(role: GridFightRoleBasicInfo, star: GridFightRoleStar, roleName: string): HsrGridFightRoleStar {
     const overrideSrcByDest = new Map<number, number>();
     const dests = star.SkillOverrideDest || [];
     const srcs = star.SkillOverrideSrc || [];
@@ -156,19 +156,19 @@ export class GridFightRoleExtractor {
     }
 
     const skills = (star.FrontShowSkillIDList || [])
-      .map(id => this.mapFrontSkill(role.ID, id, overrideSrcByDest.get(id)))
+      .map(id => this.mapFrontSkill(role.ID, id, overrideSrcByDest.get(id), roleName))
       .filter((s): s is HsrGridFightSkill => !!s);
 
     const backSkills = (star.BackShowSkillIDList || [])
-      .map(id => this.mapBackSkill(role.ID, id, overrideSrcByDest.get(id)))
+      .map(id => this.mapBackSkill(role.ID, id, overrideSrcByDest.get(id), roleName))
       .filter((s): s is HsrGridFightSkill => !!s);
 
     const ultra = skills.find(s => s.type === "Ultra");
     const extraInitSP = star.GeneralPropertyModifyList?.find(p => p.PropertyType === "ExtraInitSP")
       ?.Value?.Value;
 
-    tag(this.lang, star.FrontOneWordDesc?.Hash, "GridFightRoleStar", "gridfight_role", role.ID);
-    tag(this.lang, star.BackOneWordDesc?.Hash, "GridFightRoleStar", "gridfight_role", role.ID);
+    tag(this.lang, star.FrontOneWordDesc?.Hash, "GridFightRoleStar", "gridfight_role", role.ID, [], roleName);
+    tag(this.lang, star.BackOneWordDesc?.Hash, "GridFightRoleStar", "gridfight_role", role.ID, [], roleName);
 
     return {
       star: star.Star,
@@ -194,11 +194,13 @@ export class GridFightRoleExtractor {
   private mapFrontSkill(
     roleId: number,
     skillId: number,
-    overrideSrc?: number,
+    overrideSrc: number | undefined,
+    roleName: string,
   ): HsrGridFightSkill | undefined {
     return this.finishGridFightSkill(
       mapAvatarSkill(this.lang, this.frontById[skillId] || [], {
         ownerId: roleId,
+        ownerName: roleName,
         configType: "GridFightFrontSkill",
         categoryKey: "gridfight_role",
         tags: ["gridfight_role", "skill"],
@@ -212,13 +214,15 @@ export class GridFightRoleExtractor {
   private mapBackSkill(
     roleId: number,
     skillId: number,
-    overrideSrc?: number,
+    overrideSrc: number | undefined,
+    roleName: string,
   ): HsrGridFightSkill | undefined {
     const d = this.backById[skillId];
     if (!d) return undefined;
     const skill = this.finishGridFightSkill(
       mapAvatarSkill(this.lang, [d], {
         ownerId: roleId,
+        ownerName: roleName,
         configType: "GridFightBackBESkillConfig",
         categoryKey: "gridfight_role",
         tags: ["gridfight_role", "skill"],
@@ -231,7 +235,7 @@ export class GridFightRoleExtractor {
     const extra = this.extraDescById[skillId];
     if (extra?.ConditionDesc?.Hash) {
       skill.conditionDesc = TextMap.getText(this.lang, extra.ConditionDesc.Hash);
-      tag(this.lang, extra.ConditionDesc.Hash, "GridFightBackSkillExtraDesc", "gridfight_role", roleId, ["skill"]);
+      tag(this.lang, extra.ConditionDesc.Hash, "GridFightBackSkillExtraDesc", "gridfight_role", roleId, ["skill"], roleName);
     }
     return skill;
   }
@@ -255,11 +259,11 @@ export class GridFightRoleExtractor {
     return out;
   }
 
-  private mapRank(roleId: number, rankId: number): HsrGridFightRank | undefined {
+  private mapRank(roleId: number, rankId: number, roleName: string): HsrGridFightRank | undefined {
     const d = this.rankById[rankId];
     if (!d) return undefined;
-    tag(this.lang, d.Name?.Hash, "GridFightBackRoleRank", "gridfight_role", roleId, ["rank"]);
-    tag(this.lang, d.Desc?.Hash, "GridFightBackRoleRank", "gridfight_role", roleId, ["rank"]);
+    tag(this.lang, d.Name?.Hash, "GridFightBackRoleRank", "gridfight_role", roleId, ["rank"], roleName);
+    tag(this.lang, d.Desc?.Hash, "GridFightBackRoleRank", "gridfight_role", roleId, ["rank"], roleName);
     return {
       id: d.RankID,
       name: TextMap.getText(this.lang, d.Name?.Hash),

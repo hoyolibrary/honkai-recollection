@@ -48,6 +48,7 @@ export function tag(
   key: string,
   id: number | string,
   extraTags: string[] = [],
+  name?: string | null,
 ) {
   if (hash == null) return;
   TextMap.setTagInfo(lang, hash, {
@@ -56,6 +57,7 @@ export function tag(
       type,
     },
     tags: [key, ...extraTags],
+    names: name === undefined ? undefined : { [key]: name },
   });
 }
 
@@ -66,6 +68,7 @@ export function hashedTag(
   key: string,
   id: number | string,
   extraTags: string[] = [],
+  name?: string | null,
 ) {
   if (!text) return;
   TextMap.setHashedTagInfo(lang, text, {
@@ -74,5 +77,6 @@ export function hashedTag(
       type,
     },
     tags: [key, ...extraTags],
+    names: name === undefined ? undefined : { [key]: name },
   });
 }

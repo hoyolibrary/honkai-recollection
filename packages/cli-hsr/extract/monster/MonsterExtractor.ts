@@ -21,6 +21,33 @@ export class MonsterExtractor {
   monsterTemplateConfigs: MonsterTemplateConfig[] = [];
   monsterMap: Record<number, HsrMonster> = {};
   templateMap: Record<number, HsrMonsterTemplate> = {};
+  private templateNamesLoaded = false;
+  private templateNameById = new Map<number, string>();
+
+  /** 模板名称在敌人文本上作为父级名称，和敌人自身名称一起写入。 */
+  private ensureTemplateNames() {
+    if (this.templateNamesLoaded) return;
+    this.templateNamesLoaded = true;
+    for (const row of this.monsterTemplateConfigs) {
+      this.templateNameById.set(
+        row.MonsterTemplateID,
+        TextMap.getText(this.lang, row.MonsterName.Hash),
+      );
+    }
+  }
+
+  private monsterTag(monsterId: number, templateId: number, monsterName: string, type: string) {
+    const category: Record<string, string> = {
+      monster: monsterId + "",
+      type,
+    };
+    const names: Record<string, string | undefined> = { monster: monsterName };
+    if (this.templateNameById.has(templateId)) {
+      category.monster_template = templateId + "";
+      names.monster_template = this.templateNameById.get(templateId);
+    }
+    return { category, names, tags: ["monster"] as string[] };
+  }
 
   async init() {
     // 敌人模板表
@@ -39,6 +66,7 @@ export class MonsterExtractor {
   }
 
   getMonsterList(): HsrMonster[] {
+    this.ensureTemplateNames();
     const data = this.monsters.map(d => {
       const monster: HsrMonster = {
         id: d.MonsterID,
@@ -76,20 +104,9 @@ export class MonsterExtractor {
         monsterStrategy: d.MonsterStrategy,
       };
 
-      TextMap.setTagInfo(this.lang, d.MonsterName.Hash, {
-        category: {
-          monster: d.MonsterID + "",
-          type: "MonsterConfig",
-        },
-        tags: ["monster"],
-      });
-      TextMap.setTagInfo(this.lang, d.MonsterIntroduction?.Hash, {
-        category: {
-          monster: d.MonsterID + "",
-          type: "MonsterConfig",
-        },
-        tags: ["monster"],
-      });
+      const monsterTag = this.monsterTag(d.MonsterID, d.MonsterTemplateID, monster.name, "MonsterConfig");
+      TextMap.setTagInfo(this.lang, d.MonsterName.Hash, monsterTag);
+      TextMap.setTagInfo(this.lang, d.MonsterIntroduction?.Hash, monsterTag);
 
       return monster;
     });
@@ -103,6 +120,7 @@ export class MonsterExtractor {
   }
 
   fillMonsterData() {
+    this.ensureTemplateNames();
     const merged = mutateGroupJoin(this.monsters, {
       list: this.monsterSkills,
       key: "SkillID",
@@ -128,20 +146,15 @@ export class MonsterExtractor {
           phaseList: s.PhaseList,
         };
 
-        TextMap.setTagInfo(this.lang, s.SkillName?.Hash, {
-          category: {
-            monster: monster.MonsterID + "",
-            type: "MonsterSkillConfig",
-          },
-          tags: ["skill", "monster"],
-        });
-        TextMap.setTagInfo(this.lang, s.SkillDesc?.Hash, {
-          category: {
-            monster: monster.MonsterID + "",
-            type: "MonsterSkillConfig",
-          },
-          tags: ["skill", "monster"],
-        });
+        const monsterTag = this.monsterTag(
+          monster.MonsterID,
+          m.monsterTemplateId,
+          m.name,
+          "MonsterSkillConfig",
+        );
+        monsterTag.tags = ["skill", "monster"];
+        TextMap.setTagInfo(this.lang, s.SkillName?.Hash, monsterTag);
+        TextMap.setTagInfo(this.lang, s.SkillDesc?.Hash, monsterTag);
 
         return skill;
       });
@@ -193,6 +206,7 @@ export class MonsterExtractor {
           type: "MonsterTemplateConfig",
         },
         tags: ["monster_template","monster"],
+        names: { monster_template: template.name },
       });
 
       this.templateMap[templateId] = template;

@@ -63,13 +63,16 @@ export class TarotWikiExtractor {
         newDetails: TextMap.getText(this.lang, c.NewDetails.Hash),
       };
 
+      const changeNames = { tarotwiki_change: info.newTitle };
       TextMap.setTagInfo(this.lang, c.NewTitle.Hash, {
         category: { tarotwiki_change: c.ChangeID + "", type: "TarotWikiChangeinfo" },
         tags: ["tarotwiki","tarotwiki_change"],
+        names: changeNames,
       });
       TextMap.setTagInfo(this.lang, c.NewDetails.Hash, {
         category: { tarotwiki_change: c.ChangeID + "", type: "TarotWikiChangeinfo" },
         tags: ["tarotwiki","tarotwiki_change"],
+        names: changeNames,
       });
 
       this.changeinfoMap[info.changeId] = info;
@@ -88,13 +91,16 @@ export class TarotWikiExtractor {
         changeId: d.ChangeID,
       };
 
+      const subdataNames = { tarotwiki_subdata: subdata.name };
       TextMap.setTagInfo(this.lang, d.Title.Hash, {
         category: { tarotwiki_subdata: d.ID + "", type: "TarotWikiSubdata" },
         tags: ["tarotwiki", "tarotwiki_subdata"],
+        names: subdataNames,
       });
       TextMap.setTagInfo(this.lang, d.Details.Hash, {
         category: { tarotwiki_subdata: d.ID + "", type: "TarotWikiSubdata" },
         tags: ["tarotwiki","tarotwiki_subdata"],
+        names: subdataNames,
       });
 
       this.subdataMap[subdata.id] = subdata;
@@ -114,13 +120,16 @@ export class TarotWikiExtractor {
         children: [],
       };
 
+      const dataNames = { tarotwiki_data: wikiData.name };
       TextMap.setTagInfo(this.lang, d.Title.Hash, {
         category: { tarotwiki_data: d.ID + "", type: "TarotWikiData" },
         tags: ["tarotwiki","tarotwiki_data"],
+        names: dataNames,
       });
       TextMap.setTagInfo(this.lang, d.Details.Hash, {
         category: { tarotwiki_data: d.ID + "", type: "TarotWikiData" },
         tags: ["tarotwiki","tarotwiki_data"],
+        names: dataNames,
       });
 
       this.dataMap[wikiData.id] = wikiData;
@@ -209,6 +218,7 @@ export class TarotWikiExtractor {
       TextMap.setTagInfo(this.lang, t.Title.Hash, {
         category: { tarotwiki_timeline: t.ID + "", type: "TarotWikiTimeline" },
         tags: ["tarotwiki","tarotwiki_timeline"],
+        names: { tarotwiki_timeline: timeline.name },
       });
 
       timelines.push(timeline);

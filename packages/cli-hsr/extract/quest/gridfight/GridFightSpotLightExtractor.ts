@@ -64,14 +64,15 @@ export class GridFightSpotLightExtractor {
       if (!this.spotLights.some(d => d.ID === id)) throw new Error(`GridFightSpotLightRemark: missing Spotlight ${id}`);
     }
     return _.sortBy(this.spotLights.map(d => {
-      tag(this.lang, d.Name.Hash, "GridFightSpotLight", "gridfight_spotlight", d.ID);
-      tag(this.lang, d.Desc.Hash, "GridFightSpotLight", "gridfight_spotlight", d.ID);
+      const spotName = TextMap.getText(this.lang, d.Name.Hash);
+      tag(this.lang, d.Name.Hash, "GridFightSpotLight", "gridfight_spotlight", d.ID, [], spotName);
+      tag(this.lang, d.Desc.Hash, "GridFightSpotLight", "gridfight_spotlight", d.ID, [], spotName);
       const remark = remarks.get(d.ID);
-      if (remark) tag(this.lang, remark.SpotLightRemark.Hash, "GridFightSpotLightRemark", "gridfight_spotlight", d.ID);
+      if (remark) tag(this.lang, remark.SpotLightRemark.Hash, "GridFightSpotLightRemark", "gridfight_spotlight", d.ID, [], spotName);
       return {
         id: d.ID,
         code: d.ID + "",
-        name: TextMap.getText(this.lang, d.Name.Hash),
+        name: spotName,
         desc: TextMap.getText(this.lang, d.Desc.Hash),
         icon: gridFightUrl(d.Icon),
         params: values(d.EffectParamList),

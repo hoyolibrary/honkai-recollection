@@ -71,6 +71,10 @@ export class RelicExtractor {
   }
 
   getRelicInfoMap() {
+    const setNameById = new Map(this.relicSetConfigs.map(set => [
+      set.SetID,
+      TextMap.getText(this.lang, set.SetName?.Hash),
+    ]));
     return this.relicDataInfos.reduce<Record<string, HsrRelicInfo>>((map, item) => {
       const id = `${item.SetID}_${item.Type}`;
       const relicInfo: HsrRelicInfo = {
@@ -84,34 +88,24 @@ export class RelicExtractor {
         storyContent: TextMap.getHashedText(this.lang, item.BGStoryContent),
       };
 
-      TextMap.setHashedTagInfo(this.lang, item.RelicName, {
-        category: {
-          relic: id,
-          type: "RelicDataInfo",
-        },
+      const relicCategory: Record<string, string> = {
+        relic: id,
+        type: "RelicDataInfo",
+      };
+      const relicNames: Record<string, string | undefined> = { relic: relicInfo.name };
+      if (setNameById.has(item.SetID)) {
+        relicCategory.relicSet = item.SetID + "";
+        relicNames.relicSet = setNameById.get(item.SetID);
+      }
+      const relicTag = {
+        category: relicCategory,
         tags: ["relic", "item"],
-      });
-      TextMap.setHashedTagInfo(this.lang, item.ItemBGDesc, {
-        category: {
-          relic: id,
-          type: "RelicDataInfo",
-        },
-        tags: ["relic", "item"],
-      });
-      TextMap.setHashedTagInfo(this.lang, item.BGStoryTitle, {
-        category: {
-          relic: id,
-          type: "RelicDataInfo",
-        },
-        tags: ["relic", "item"],
-      });
-      TextMap.setHashedTagInfo(this.lang, item.BGStoryContent, {
-        category: {
-          relic: id,
-          type: "RelicDataInfo",
-        },
-        tags: ["relic", "item"],
-      });
+        names: relicNames,
+      };
+      TextMap.setHashedTagInfo(this.lang, item.RelicName, relicTag);
+      TextMap.setHashedTagInfo(this.lang, item.ItemBGDesc, relicTag);
+      TextMap.setHashedTagInfo(this.lang, item.BGStoryTitle, relicTag);
+      TextMap.setHashedTagInfo(this.lang, item.BGStoryContent, relicTag);
 
       map[id] = relicInfo;
       return map;
@@ -164,12 +158,14 @@ export class RelicExtractor {
         bonuses: relicSetBonusMap[item.SetID] || [],
       };
 
+      const setNames = { relicSet: set.name };
       TextMap.setTagInfo(this.lang, item.SetName?.Hash, {
         category: {
           relicSet: item.SetID + "",
           type: "RelicSetConfig",
         },
         tags: ["relic_set", "relic", "item"],
+        names: setNames,
       });
 
       for (const bonus of set.bonuses || []) {
@@ -181,6 +177,7 @@ export class RelicExtractor {
             type: "RelicSetSkillConfig",
           },
           tags: ["relic_set", "relic", "skill"],
+          names: setNames,
         });
       }
 

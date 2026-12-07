@@ -494,12 +494,14 @@ export class MainMissionExtractor {
         mission.descFallback = this.resolveDescFallback(d.MainMissionID);
       }
 
+      const missionNames = { mainMission: mission.name };
       TextMap.setTagInfo(this.lang, d.Name?.Hash, {
         category: {
           mainMission: d.MainMissionID + "",
           type: "MainMission",
         },
-        tags: ["mission","mainmission"]
+        tags: ["mission","mainmission"],
+        names: missionNames,
       });
 
       // MissionConclusion在ChronicleConclusion中，不在MainMission中；终末任务由EndmostChronicle描述替代
@@ -509,7 +511,8 @@ export class MainMissionExtractor {
             mainMission: d.MainMissionID + "",
             type: "EndmostChronicle",
           },
-          tags: ["mission","mainmission"]
+          tags: ["mission","mainmission"],
+          names: missionNames,
         });
       } else {
         const conclusion = this.chronicleConclusions.find(c => c.MissionID === d.MainMissionID);
@@ -519,7 +522,8 @@ export class MainMissionExtractor {
               mainMission: d.MainMissionID + "",
               type: "ChronicleConclusion",
             },
-            tags: ["mission","mainmission"]
+            tags: ["mission","mainmission"],
+            names: missionNames,
           });
         }
       }
@@ -646,26 +650,30 @@ export class MainMissionExtractor {
         missionStoryCompare(missions.map(m => m.id), new Map(missions.map(m => [m.id, m]))),
       );
 
+      const chapterName = TextMap.getText(this.lang, d.ChapterName?.Hash);
+      const chapterNames = { chapter: chapterName };
       TextMap.setTagInfo(this.lang, d.ChapterName?.Hash, {
         category: {
           chapter: d.ID + "",
           type: "MissionChapterConfig",
         },
-        tags: ["mission","chapter"]
+        tags: ["mission","chapter"],
+        names: chapterNames,
       });
       TextMap.setTagInfo(this.lang, d.ChapterDesc?.Hash, {
         category: {
           chapter: d.ID + "",
           type: "MissionChapterConfig",
         },
-        tags: ["mission","chapter"]
+        tags: ["mission","chapter"],
+        names: chapterNames,
       });
 
       return {
         kind: "chapter",
         id: d.ID,
         code: d.ID + "",
-        name: TextMap.getText(this.lang, d.ChapterName?.Hash),
+        name: chapterName,
         desc: TextMap.getText(this.lang, d.ChapterDesc?.Hash),
         stageName: TextMap.getText(this.lang, d.StageName?.Hash),
         chapterType: d.ChapterType,

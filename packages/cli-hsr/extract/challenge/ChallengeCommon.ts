@@ -416,18 +416,22 @@ export function parseChallengeBuff(lang: string, buffId: number): HsrChallengeBu
     return null;
   }
 
+  const buffName = TextMap.getText(lang, row.BuffName.Hash);
+  const buffNames = { challengebuff: buffName };
   TextMap.setTagInfo(lang, row.BuffName.Hash, {
     category: { challengebuff: row.ID + "", type: "MazeBuff" },
     tags: ["challenge", "challengebuff"],
+    names: buffNames,
   });
   TextMap.setTagInfo(lang, row.BuffDesc.Hash, {
     category: { challengebuff: row.ID + "", type: "MazeBuff" },
     tags: ["challenge", "challengebuff"],
+    names: buffNames,
   });
 
   return {
     id: row.ID,
-    name: TextMap.getText(lang, row.BuffName.Hash),
+    name: buffName,
     desc: TextMap.getText(lang, row.BuffDesc.Hash),
     icon: getUrl(row.BuffIcon, "dicloud") || undefined,
     params: row.ParamList.map(p => p.Value),
@@ -490,19 +494,23 @@ export function parseChallengeTraits(lang: string, monsterId: number): HsrChalle
       return [];
     }
 
+    const traitName = TextMap.getText(lang, tag.TagName.Hash);
+    const traitNames = { challengetrait: traitName };
     TextMap.setTagInfo(lang, tag.TagName.Hash, {
       category: { challengetrait: tag.TagID + "", type: "MonsterGuideTag" },
       tags: ["challenge", "challengetrait"],
+      names: traitNames,
     });
     TextMap.setTagInfo(lang, tag.TagBriefDescription.Hash, {
       category: { challengetrait: tag.TagID + "", type: "MonsterGuideTag" },
       tags: ["challenge", "challengetrait"],
+      names: traitNames,
     });
 
     return [
       {
         id: tag.TagID,
-        name: TextMap.getText(lang, tag.TagName.Hash),
+        name: traitName,
         desc: TextMap.getText(lang, tag.TagBriefDescription.Hash),
         params: [...tag.ParameterList],
       },
