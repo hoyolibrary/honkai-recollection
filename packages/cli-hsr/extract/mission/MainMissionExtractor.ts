@@ -11,7 +11,7 @@ import { StroyLineUIData } from "schema/StroyLineUIData";
 import { SubMission } from "schema/SubMission";
 import { WorldUnlockConfig } from "schema/WorldUnlockConfig";
 import { getUrl } from "../../url";
-import { chapterWorldMapFix, endmostChapterIds, mainMissionIconIdFix } from "../manual/missionFixMap";
+import { chapterWorldMapFix, endmostChapterIds, mainMissionIconStemFix } from "../manual/missionFixMap";
 import { getS3Config } from "../../s3";
 
 const ChronicleIconAssetPrefix = "SpriteOutput/chronicle";
@@ -171,13 +171,14 @@ function topoSortIds(
 
 function parseMainMissionIconFileName(fileName: string) {
   // 后缀大小写不敏感匹配（桶内存在 1040206_M.png 等大写文件）；gender 保留原始大小写供 URL 使用
-  const match = /^(\d+)(?:_([fmFM]))?\.png$/i.exec(fileName);
+  // 普通图片如 1054701_f.png，带序号的图片如 1054800_1f.png。
+  const match = /^(\d+)(?:_([fm]))?\.png$/i.exec(fileName) ?? /^(\d+_\d+)([fm])?\.png$/i.exec(fileName);
   if (!match) {
     return null;
   }
 
   return {
-    id: Number(match[1]),
+    stem: match[1],
     gender: match[2] as string | undefined,
   };
 }
@@ -324,7 +325,8 @@ export class MainMissionExtractor {
     }
 
     try {
-      MainMissionExtractor.sharedMainMissionIconMap = await this.loadMainMissionIconMap();
+      const listing = await this.listChronicleIconFiles();
+      MainMissionExtractor.sharedMainMissionIconMap = MainMissionExtractor.buildMainMissionIconMap(listing);
     } catch (error) {
       console.error("[MainMissionExtractor] failed to load chronicle icon list from s3", error);
       MainMissionExtractor.sharedMainMissionIconMap = new Map<number, string | undefined>();
@@ -333,9 +335,8 @@ export class MainMissionExtractor {
     return MainMissionExtractor.sharedMainMissionIconMap;
   }
 
-  private async loadMainMissionIconMap() {
-    const output = await this.listChronicleIconFiles();
-    const iconMap = new Map<number, ChronicleIconFiles>();
+  static buildMainMissionIconMap(output: string) {
+    const iconMap = new Map<string, ChronicleIconFiles>();
 
     for (const line of output.split(/\r?\n/)) {
       const fileName = line.trim().split(/\s+/).pop();
@@ -348,7 +349,7 @@ export class MainMissionExtractor {
         continue;
       }
 
-      const current = iconMap.get(parsed.id) ?? {};
+      const current = iconMap.get(parsed.stem) ?? {};
       if (!parsed.gender) {
         current.common = true;
       } else if (parsed.gender.toLowerCase() === "f") {
@@ -356,44 +357,44 @@ export class MainMissionExtractor {
       } else {
         current.m = parsed.gender;
       }
-      iconMap.set(parsed.id, current);
+      iconMap.set(parsed.stem, current);
     }
 
-    const missionIconMap = new Map<number, string | undefined>(
-      [...iconMap.entries()].map(([id, files]) => [id, this.buildMainMissionIconPath(id, files)])
-    );
+    const missionIconMap = new Map<number, string | undefined>();
+    for (const [stem, files] of iconMap) {
+      // 带序号的图片只按手工映射分配，不能直接挂到同前缀的任务上。
+      if (!stem.includes("_")) {
+        missionIconMap.set(Number(stem), this.buildMainMissionIconPath(stem, files));
+      }
+    }
 
-    // 将已核对的异常图片 ID 作为任务 ID 的回退别名。
     // 优先保留规范命名图片，以便今后补传 <MainMissionID>.png 后自动脱离手工补丁。
-    for (const [missionIdText, iconId] of Object.entries(mainMissionIconIdFix)) {
+    for (const [missionIdText, stem] of Object.entries(mainMissionIconStemFix)) {
       const missionId = Number(missionIdText);
       if (missionIconMap.has(missionId)) {
         continue;
       }
-      const files = iconMap.get(iconId);
+      const files = iconMap.get(stem);
       if (files) {
-        missionIconMap.set(missionId, this.buildMainMissionIconPath(iconId, files));
+        missionIconMap.set(missionId, this.buildMainMissionIconPath(stem, files));
       }
     }
 
     return missionIconMap;
   }
 
-  private buildMainMissionIconPath(id: number, files: ChronicleIconFiles) {
+  private static buildMainMissionIconPath(stem: string, files: ChronicleIconFiles) {
+    const base = `${ChronicleIconAssetPrefix}/${stem}`;
+    const genderBase = stem.includes("_") ? base : `${base}_`;
     // 性别插值表达式 {F#x}{M#y} 的替换字符跟随桶内实际文件名大小写（消费端按占位符内容替换）
     if (files.f && files.m) {
-      return getUrl(`${ChronicleIconAssetPrefix}/${id}_{F#${files.f}}{M#${files.m}}.png`, "dicloud");
+      return getUrl(`${genderBase}{F#${files.f}}{M#${files.m}}.png`, "dicloud");
     }
     if (files.common) {
-      return getUrl(`${ChronicleIconAssetPrefix}/${id}.png`, "dicloud");
+      return getUrl(`${base}.png`, "dicloud");
     }
-    if (files.f) {
-      return getUrl(`${ChronicleIconAssetPrefix}/${id}_${files.f}.png`, "dicloud");
-    }
-    if (files.m) {
-      return getUrl(`${ChronicleIconAssetPrefix}/${id}_${files.m}.png`, "dicloud");
-    }
-    return undefined;
+    const gender = files.f || files.m;
+    return gender ? getUrl(`${genderBase}${gender}.png`, "dicloud") : undefined;
   }
 
   private async listChronicleIconFiles() {
@@ -442,6 +443,36 @@ export class MainMissionExtractor {
     });
   }
 
+  /** 同 ID 主线沿用原行。独立终末条目只借任务包成员定位，不继承其任务包、前置、追踪或奖励。 */
+  private getMissionRows(endmostIds: Iterable<number>): MainMission[] {
+    const byId = new Map(this.mainMissions.map(row => [row.MainMissionID, row]));
+    const packs = new Map(this.endmostMissionPacks.map(pack => [pack.MissionPack, pack.MainMissionIdList]));
+    const rows = [...this.mainMissions];
+    for (const id of endmostIds) {
+      if (byId.has(id)) continue;
+
+      // 终末任务包可跨章，按配置顺序取首个有章节的主线任务，不按条目 ID 截位推断。
+      const anchor = packs.get(id)?.map(member => byId.get(member)).find(row => row?.ChapterID);
+      if (!anchor) {
+        console.warn(`[MainMissionExtractor] 终末条目 ${id} 无可定位章节的任务包成员`);
+      }
+      rows.push({
+        MainMissionID: id,
+        Type: anchor?.Type ?? "Main",
+        ChapterID: anchor?.ChapterID,
+        WorldID: anchor?.WorldID,
+        DisplayPriority: id,
+        NextMainMissionList: [],
+        TakeOperation: "None",
+        BeginOperation: "None",
+        TakeParam: [],
+        BeginParam: [],
+        SubRewardList: [],
+      });
+    }
+    return rows;
+  }
+
   missions: HsrMainMission[] = [];
   getMainMissions() {
     const endmostChronicleMap = new Map(this.endmostChronicles.map(item => [item.PHFMCACHFIJ, item]));
@@ -452,7 +483,7 @@ export class MainMissionExtractor {
       return acc;
     }, {});
 
-    const data = this.mainMissions.map(d => {
+    const data = this.getMissionRows(endmostChronicleMap.keys()).map(d => {
       const endmost = endmostChronicleMap.get(d.MainMissionID);
       const isEndmost = !!endmost;
       const mission: HsrMainMission = {
@@ -495,10 +526,10 @@ export class MainMissionExtractor {
       }
 
       const missionNames = { mainMission: mission.name };
-      TextMap.setTagInfo(this.lang, d.Name?.Hash, {
+      TextMap.setTagInfo(this.lang, d.Name?.Hash ?? endmost?.LGPDIDLJFOI?.Hash, {
         category: {
           mainMission: d.MainMissionID + "",
-          type: "MainMission",
+          type: d.Name?.Hash != null ? "MainMission" : "EndmostChronicle",
         },
         tags: ["mission","mainmission"],
         names: missionNames,
@@ -812,8 +843,8 @@ export class MainMissionExtractor {
     // 1. 清理没有chapterId或者没有name的mission，并且不被其他mission关联
     const validNodes = nodes.filter(node => {
       const mission = node.data;
-      // 如果有chapterId且有name，保留
-      if (mission.chapterId && mission.name) {
+      // 终末条目独立于主线拓扑，即使章节或当前语言的标题缺失也保留原始条目。
+      if (mission.isEndmost || (mission.chapterId && mission.name)) {
         return true;
       }
       // 如果没有chapterId或没有name，但被其他mission关联（入度>0），保留
