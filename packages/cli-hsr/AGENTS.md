@@ -9,7 +9,7 @@ packages/cli-hsr/
 ├── extract/           # 按数据域组织的提取器与 Runner
 │   └── index.ts       # 主入口：检测语言 → 循环调用所有 Runner
 ├── schema/            # 原始 ExcelOutput JSON 类型，一字不动镜像（含混淆字段名），每个表一个文件
-├── data/              # Git symlink → ../../extern/TurnBasedGameData
+├── data/              # Git symlink → ../../hsr-data
 │   ├── ExcelOutput/   # 原始 JSON 表
 │   └── TextMap/       # 多语言文本映射（支持分片文件如 TextMapCHS_1.json）
 ├── output/            # 多语言输出（gitignored）
@@ -51,11 +51,11 @@ packages/cli-hsr/
 | `pnpm test:upload` | 使用模拟进程验证上传参数、前置检查和退出状态，不访问对象存储 |
 | `pnpm test:rogue-tourn-events` | 从真实数据提取并验证差分事件；默认写入 `output/` |
 
-完整原始数据通过根目录的 `extern/TurnBasedGameData` 子仓库准备；`download.ts` 仅作为不拉取完整子仓库时的手动备用脚本，使用限制见文件开头。
+首次提取前在仓库根目录初始化 `extern/TurnBasedGameData` 并执行 `pnpm data:link`，或使用 `pnpm data:link --target <目录>` 选择完整数据根。脚本只管理 `hsr-data/` 内的顶层目录链接，保留普通目录及 `.gitkeep`。提取只读 `./data`。备用脚本 `download.ts` 将 ExcelOutput 与 TextMap 单独下载到 `dist/download/`。
 
 `.env` 提供可公开的 S3 兼容对象存储默认配置和空白占位项，`.env.local` 是被忽略的可选覆盖文件。上传与编年史图标查询均按“进程环境变量 > `.env.local` > `.env`”加载。凭据、region 和 endpoint 沿用通用 AWS 变量；bucket 和对象前缀使用 `S3_BUCKET`、`S3_PREFIX`。
 
-编年史图标查询需要额外安装 `s5cmd`，上传需要额外安装 `rclone`；两者都必须加入 PATH。Windows 对应可执行文件为 `s5cmd.exe`、`rclone.exe`。
+普通任务图片读取正式编年史主图引用的子图，只有整套正式图缺失时才按对象存储文件名匹配。残缺或损坏的正式图应报错，单条缺图不切换数据源。终末任务图片保留 Excel 逻辑。仅回退查询依赖 PATH 中的 `s5cmd`，上传依赖 `rclone`。Windows 对应可执行文件为 `s5cmd.exe`、`rclone.exe`。
 
 ---
 

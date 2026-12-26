@@ -2,7 +2,7 @@
 
 星穹铁道剧情演出图解析子项目。
 
-原始数据通过项目内的 `data` symlink 共用根目录 `extern/TurnBasedGameData` 子模块。设计与扫描报告放在 `docs/`，实地案例放在 `case-tests/`。
+本包和 `cli-hsr` 的 `data` symlink 均指向 `../../hsr-data`，共用同一个原始数据入口。设计与扫描报告放在 `docs/`，实地案例放在 `case-tests/`。
 
 ## 环境与准备
 
@@ -15,9 +15,13 @@ git submodule update --init packages/gacha-game-types packages/unity-richtext
 pnpm install --frozen-lockfile
 pnpm build
 git submodule update --init extern/TurnBasedGameData
+pnpm data:link
+pnpm data:link --status
 pnpm --filter cli-hsr start:simple
 pnpm --filter scenario-parser extract:dialogue:v2
 ```
+
+`hsr-data/` 是仅跟踪 `.gitkeep` 的普通目录。首次运行前手动链接其中的顶层数据目录。已有完整数据根时，可用 `pnpm data:link --target <目录>` 替代数据子模块初始化和默认链接步骤。切换前先停止提取和解析。
 
 主线速览需要完整原始数据及 HSR 的 CHS 输出，包括任务图、世界、台词字典、动态文本等。`start:simple` 会生成这些前置产物，同时也执行其他 HSR 提取流程。
 
@@ -32,7 +36,9 @@ pnpm --filter scenario-parser extract:dialogue:v2
 | `pnpm --filter scenario-parser test:act100010162` | 原始数据 + 默认位置的 HSR CHS 台词、角色、属性与命途输出；默认重写该案例的 `output.chs.json` |
 | `pnpm --filter scenario-parser test:rogue-dialogue` | 直接读取原始数据，不需要 HSR 输出或富文本构建；默认重写该案例的 JSON 和 Markdown 产物 |
 
-`pnpm test:scenario` 在根目录依次运行上面两个案例。它们是带断言的案例生成脚本，会写文件；使用自定义输出位置可避免改动已保存的案例结果：
+`pnpm test:scenario` 在根目录依次运行上面两个案例。Rogue 案例从 `ExcelOutput/` 所在的实际 Git 工作树读取提交号，使用[案例记录](case-tests/rogue-dialogue/report.md)中的 4.5 快照 `4ce30f69`。用 `pnpm data:link --target <工作树目录>` 指定对应的上游检出。4.8 已补入 `Opt0710301.json`，在该版本运行时，旧案例对 `missing-option-file` 的断言会失败。
+
+两个案例都会写文件。可用以下命令将产物写入缓存目录，保留原有案例结果。
 
 ```sh
 pnpm --filter scenario-parser test:act100010162 .cache/act100010162/output.chs.json

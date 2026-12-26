@@ -19,7 +19,7 @@ export const endmostChapterIds = [
 /**
  * 编年史任务图片修正：MainMissionID → 不含性别后缀和扩展名的图片文件名。
  *
- * 只记录已人工核对的异常命名；性别后缀及文件名大小写仍由提取器根据桶内实际文件判断。
+ * 仅适用于整套正式编年史图缺失时的桶文件名回退，性别后缀和大小写按实际文件判断。
  */
 export const mainMissionIconStemFix: Record<number, string> = {
   1043660: "10403660", // 重逢啊，笑泪相拥的约定

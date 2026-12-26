@@ -28,8 +28,8 @@ const allLangs = !process.argv.includes("--simple");
 const cwd = process.cwd();
 
 const dataDir = path.join(cwd, "./data");
-if (!fs.existsSync(dataDir)) {
-  console.error("data directory not found");
+if (!fs.existsSync(path.join(dataDir, "ExcelOutput"))) {
+  console.error("找不到 HSR 数据，请先在仓库根目录运行 pnpm data:link。");
   process.exit(1);
 }
 

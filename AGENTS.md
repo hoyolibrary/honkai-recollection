@@ -8,14 +8,15 @@
 dicloud-game-public/
 ├── packages/                     # pnpm workspace 子项目
 │   ├── cli-hsr/                  # 星穹铁道 Excel/TextMap 数据提取器
-│   │   └── data -> ../../extern/TurnBasedGameData
+│   │   └── data -> ../../hsr-data
 │   ├── scenario-parser/          # 星穹铁道剧情演出图解析子项目
-│   │   ├── data -> ../../extern/TurnBasedGameData
+│   │   ├── data -> ../../hsr-data
 │   │   └── docs/                 # 剧情解析设计与生成报告
 │   ├── cli-gi/                   # 原神数据提取器
 │   ├── hoyo-cli-common/          # CLI 共用逻辑
 │   ├── gacha-game-types/         # 共享输出类型（Git submodule）
 │   └── unity-richtext/           # Unity 富文本库（Git submodule）
+├── hsr-data/                     # 普通目录，仅跟踪 .gitkeep
 ├── extern/
 │   └── TurnBasedGameData/        # 上游完整原始数据（Git submodule）
 └── tool/
@@ -60,16 +61,20 @@ git submodule update --init extern/TurnBasedGameData
 
 ## 数据 symlink
 
-原始数据只检出一份，位于 `extern/TurnBasedGameData`。以下 Git symlink 同时指向该目录：
+以下两个 Git symlink 固定指向 `../../hsr-data`，由根入口选择当前数据源。
 
 - `packages/cli-hsr/data`
 - `packages/scenario-parser/data`
 
-两个项目应通过各自的 `./data` 访问数据，不要在业务代码中写 `../../extern/TurnBasedGameData`，也不要复制第二份原始数据。新增需要同一数据源的子项目时，可以再提交一个指向 `../../extern/TurnBasedGameData` 的相对 symlink。
+两个项目通过各自的 `./data` 只读访问原始数据，业务代码不直接引用子模块。新增需要同一数据源的子项目时，提交指向 `../../hsr-data` 的相对 symlink。
+
+`hsr-data/` 保持为普通目录，仅跟踪 `.gitkeep`，让两个包的符号链接在首次检出时就有目标目录。根目录执行 `pnpm data:link` 默认选用已初始化的 `extern/TurnBasedGameData`，也可用 `pnpm data:link --target <目录>` 指定其他完整数据根。脚本在 `hsr-data/` 内分别链接 `ExcelOutput/`、`TextMap/`、`Config/`、`Story/` 和可选的 `Stages/`。
+
+使用 `pnpm data:link --status` 检查入口。切换前停止提取和解析，遇到未知链接或实体路径时保留原状。`pnpm data:link --unlink` 只解除脚本管理的顶层目录链接，保留 `.gitkeep`、两个包的符号链接和源数据。
 
 ### Windows 拉取要求
 
-Git 中的 symlink 是模式 `120000` 的条目。Windows 必须允许 Git 创建真实符号链接，否则 `data` 可能被检出成内容为 `../../extern/TurnBasedGameData` 的普通文本文件。
+Git 中的 symlink 是模式 `120000` 的条目。Windows 必须允许 Git 创建真实符号链接，否则 `data` 可能被检出成内容为 `../../hsr-data` 的普通文本文件。
 
 推荐在克隆前完成以下设置：
 
@@ -102,7 +107,7 @@ git submodule update --init --recursive
 git ls-files --stage -- packages/cli-hsr/data packages/scenario-parser/data extern/TurnBasedGameData
 ```
 
-CI runner 同样必须启用 symlink，并在安装依赖前初始化两个源码 submodule；运行依赖原始数据的工具前再初始化数据 submodule。环境与命令入口见 [README.md](README.md)。
+CI runner 同样必须启用 symlink，并在安装依赖前初始化两个源码 submodule。首次运行 HSR 提取或解析前，显式初始化数据子模块并执行 `pnpm data:link`，或使用 `--target` 指定已准备的数据根。环境与命令入口见 [README.md](README.md)。
 
 ## 剧情类型扫描工具
 

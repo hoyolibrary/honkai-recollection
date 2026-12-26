@@ -12,7 +12,7 @@ import { SubMission } from "schema/SubMission";
 import { WorldUnlockConfig } from "schema/WorldUnlockConfig";
 import { getUrl } from "../../url";
 import { chapterWorldMapFix, endmostChapterIds, mainMissionIconStemFix } from "../manual/missionFixMap";
-import { getS3Config } from "../../s3";
+import { loadMissionIcons } from "./chronicleIcons";
 
 const ChronicleIconAssetPrefix = "SpriteOutput/chronicle";
 
@@ -193,7 +193,7 @@ interface ChronicleIconFiles {
 }
 
 export class MainMissionExtractor {
-  private static sharedMainMissionIconMap?: Map<number, string | undefined>;
+  private static sharedIcons?: { root: string; icons: Map<number, string | undefined> };
 
   private lang: string;
   constructor(lang: string) {
@@ -320,19 +320,24 @@ export class MainMissionExtractor {
   }
 
   private async getSharedMainMissionIconMap() {
-    if (MainMissionExtractor.sharedMainMissionIconMap) {
-      return MainMissionExtractor.sharedMainMissionIconMap;
-    }
+    const root = await fs.realpath("./data");
+    const cached = MainMissionExtractor.sharedIcons;
+    if (cached?.root === root) return cached.icons;
 
+    const icons = await loadMissionIcons(root, () => this.loadBucketIcons());
+    MainMissionExtractor.sharedIcons = { root, icons };
+    return icons;
+  }
+
+  private async loadBucketIcons() {
+    console.log("[MainMissionExtractor] 未提供正式编年史图，按对象存储文件名匹配任务图标");
     try {
       const listing = await this.listChronicleIconFiles();
-      MainMissionExtractor.sharedMainMissionIconMap = MainMissionExtractor.buildMainMissionIconMap(listing);
+      return MainMissionExtractor.buildMainMissionIconMap(listing);
     } catch (error) {
       console.error("[MainMissionExtractor] failed to load chronicle icon list from s3", error);
-      MainMissionExtractor.sharedMainMissionIconMap = new Map<number, string | undefined>();
+      return new Map<number, string | undefined>();
     }
-
-    return MainMissionExtractor.sharedMainMissionIconMap;
   }
 
   static buildMainMissionIconMap(output: string) {
@@ -398,6 +403,7 @@ export class MainMissionExtractor {
   }
 
   private async listChronicleIconFiles() {
+    const { getS3Config } = await import("../../s3");
     const config = getS3Config();
     if (!config) return "";
     const iconPrefix = [config.prefix, "spriteoutput/chronicle"].filter(Boolean).join("/");

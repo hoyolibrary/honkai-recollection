@@ -2,6 +2,8 @@
   "name": "dicloud-game-public",
   "private": true,
   "scripts": {
+    "data:link": "node scripts/link-hsr-data.mjs",
+    "test:data-link": "node --test scripts/link-hsr-data.test.mjs",
     "build": "pnpm --filter gacha-game-types build && pnpm --filter unity-richtext build",
     "typecheck": "pnpm --filter cli-hsr exec tsc --noEmit && pnpm --filter cli-gi exec tsc --noEmit",
     "test": "pnpm --filter unity-richtext test --runInBand",

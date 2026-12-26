@@ -3,7 +3,7 @@
 **崩坏忆庭** 游戏数据分析器与剧情解析器。
 
 本仓库提供数据处理工具，不包含前端应用，也不限制应用场景：可以基于导出的数据自行实现前端或客户端。
-数据均来自公开来源，无需参与解包，仓库不包含游戏二进制文件和资源文件。
+核心游戏数据可直接从公开来源提取，仓库不包含游戏二进制文件和资源文件。需要还原 HSR 剧情时，请先核对[缺失数据与补充来源](#缺失数据与补充来源)。
 
 ## 能力一览
 
@@ -22,10 +22,11 @@
 | `packages/hoyo-cli-common/` | `hoyo-cli-common` | 两个 CLI 共用的提取逻辑 |
 | `packages/gacha-game-types/` | submodule | 共享输出类型 |
 | `packages/unity-richtext/` | submodule | Unity 富文本解析库 |
-| `extern/TurnBasedGameData/` | submodule（按需） | 上游完整原始数据 |
+| `extern/TurnBasedGameData/` | submodule（按需） | HSR 公开上游原始数据 |
+| `hsr-data/` | 普通目录，仅跟踪 `.gitkeep` | 两个 HSR 包共用的原始数据入口 |
 | `tool/scenario-type-scan/` | 独立工具 | 可选的剧情类型扫描与清单生成 |
 
-`packages/cli-hsr/data` 与 `packages/scenario-parser/data` 是指向 `../../extern/TurnBasedGameData` 的相对符号链接，原始数据只保留一份；`packages/cli-gi/data/` 则是独立且被忽略的本地目录。
+`packages/cli-hsr/data` 与 `packages/scenario-parser/data` 均为指向 `../../hsr-data` 的相对符号链接。切换数据源时只更新 `hsr-data/` 内的顶层目录链接。`packages/cli-gi/data/` 是独立且被忽略的本地目录。
 
 ## 环境要求
 
@@ -50,7 +51,7 @@ npm 包 `antlr4` 只是解析运行时，不能替代该命令行工具；JavaSc
 
 对象存储相关功能需要额外安装并加入 PATH 的命令行工具：
 
-- **s5cmd**：提取时查询 bucket 中的剧情任务图标文件信息（Windows 为 `s5cmd.exe`）。
+- **s5cmd**：仅在缺少整套正式编年史图时查询 bucket 中的任务图片（Windows 为 `s5cmd.exe`）。
 - **rclone**：上传提取结果（Windows 为 `rclone.exe`）。
 
 ## 快速开始
@@ -88,18 +89,25 @@ pnpm test
 | `pnpm build` | 两个源码子模块、依赖、Java 与 ANTLR | 构建共享类型与富文本库，不提取游戏数据 |
 | `pnpm typecheck` | workspace 依赖 | 检查 `cli-hsr`、`cli-gi` 的 TypeScript 类型，不执行提取 |
 | `pnpm test` | workspace 依赖 | 仅运行 `unity-richtext` 单元测试，不是全仓库测试总入口 |
+| `pnpm test:data-link` | Git 与符号链接权限 | 在临时仓库中验证数据切换、回滚和读取保护，无需游戏数据 |
 | `pnpm test:scenario` | HSR 数据与 CHS 输出 | 依次运行两个剧情案例并生成产物，会重写已保存的案例结果 |
 
-`pnpm test:scenario` 等价于在 `packages/scenario-parser` 依次执行 `pnpm test:act100010162` 与 `pnpm test:rogue-dialogue`。
+`pnpm test:scenario` 等价于在 `packages/scenario-parser` 依次执行 `pnpm test:act100010162` 与 `pnpm test:rogue-dialogue`。Rogue 案例读取数据仓库提交号，运行前请在根目录用 `pnpm data:link` 切回真实上游工作树。
 安装与首次构建需要访问包源／ANTLR 下载源。
 
 ### 3. 初始化原始数据
 
 ```sh
 git submodule update --init extern/TurnBasedGameData
+pnpm data:link
+pnpm data:link --status
 ```
 
-大型原始数据子模块体积较大，按需初始化即可；两个源码子模块照常保持各自已有的提交历史。
+`pnpm data:link` 默认选用上游子模块，在 `hsr-data/` 内分别链接 `ExcelOutput/`、`TextMap/`、`Config/`、`Story/`，有 `Stages/` 时一并链接。已有完整数据根时，可跳过数据子模块初始化，直接执行 `pnpm data:link --target <目录>`。
+
+`hsr-data/.gitkeep` 让两个包的符号链接在首次检出时就有目标目录。Windows 仍需允许 Git 创建符号链接。首次提取前需手动执行链接命令，CI 也要显式执行。脚本会通过两个包检查 `ExcelOutput/MainMission.json` 是否可读。
+
+切换或解除链接前先停止提取和剧情解析。通过包命令执行的提取和解析会在运行期间阻止换链。脚本保留已有的普通文件、实体目录和未知链接。`pnpm data:link --unlink` 只移除 `hsr-data/` 内由脚本管理的顶层链接，保留 `.gitkeep`、两个包的符号链接和源数据。
 
 ### 4. 跑一次提取
 
@@ -112,8 +120,8 @@ pnpm start:simple
 
 ## 命令速查与工作目录
 
-除仓库根目录的汇总脚本（`pnpm install`、`pnpm build`、`pnpm typecheck`、`pnpm test`）外，**所有包命令都以包目录为工作目录**。
-CLI 的输入与输出依赖工作目录，请先 `cd` 进入对应包再执行 `pnpm <命令>`，不要从根目录调用依赖包工作目录的脚本。
+`pnpm data:link` 和汇总脚本在仓库根目录运行。**所有包命令都以包目录为工作目录**。
+CLI 的输入与输出依赖工作目录。可先 `cd` 进入对应包再执行 `pnpm <命令>`，也可以在仓库根目录使用 `pnpm --filter <包名> <命令>`。
 
 | 工作目录 | 命令 | 作用 |
 |----------|------|------|
@@ -136,7 +144,7 @@ CLI 的输入与输出依赖工作目录，请先 `cd` 进入对应包再执行 
 
 ### HSR
 
-`packages/cli-hsr/data` 通过 symlink 指向数据子模块。完整提取需要 `ExcelOutput/`、`TextMap/`，以及提取器使用的 `Config/`、`Story/` 等数据；只有 Excel 和 TextMap 不足以替代完整数据。
+`packages/cli-hsr/data` 通过 `hsr-data` 读取选定的数据根。完整提取需要 `ExcelOutput/`、`TextMap/`，以及提取器使用的 `Config/`、`Story/` 等数据；只有 Excel 和 TextMap 不足以替代完整数据。
 
 ```sh
 cd packages/cli-hsr
@@ -152,7 +160,33 @@ pnpm start          # 按 TextMap 中出现的语言执行全部语言
 pnpm test:rogue-tourn-events dist/checks/rogue-tourn-events
 ```
 
-完整输入与命令说明见 [HSR 使用说明](packages/cli-hsr/README.md)。`download.ts` 仅用于不初始化完整数据子模块时手动下载 ExcelOutput 与 TextMap，不是 package.json 命令，也不提供 Config／Story。
+完整输入与命令说明见 [HSR 使用说明](packages/cli-hsr/README.md)。`download.ts` 仅将 ExcelOutput 与 TextMap 下载至 `packages/cli-hsr/dist/download/`，不写入共享数据入口，也不提供 Config／Story。
+
+#### 缺失数据与补充来源
+
+**只用公开上游即可提取角色、光锥、物品、任务基础信息和多语言文本等核心数据。** 解析新章节时，建议先检查 [TurnBasedGameData](https://github.com/DimbreathBot/TurnBasedGameData) 中的编年史配置和演出图是否齐全。上游可能已经更新演出索引和台词表，但尚未提供对应的图文件。
+
+| 功能 | 如何判断数据有缺口 | 对提取和解析的影响 |
+|---|---|---|
+| 编年史任务配图 | `Config/Chronicle/` 缺少正式主图 `ChronicleMainGraph.json` 或其声明的子图 | 整套正式图缺失时才[按对象存储文件名匹配](packages/cli-hsr/README.md#编年史任务图片)，可能漏掉共用图片或特殊命名的任务。正式图不完整时会报错 |
+| 剧情速览、任务与台词关联 | `ExcelOutput/Performance*.json` 中的非空 `PerformancePath` 找不到对应文件，常见于 `Config/Level/Mission/`、`Story/Mission/` 和 `Story/Discussion/Mission/` | 解析器可能漏掉台词、分支和选项，或把台词归到错误的任务 |
+
+剧情速览会按编号推断并补全部分正文。即使补充演出图前后正文长度变化很小，台词归属也可能明显改善。核对剧情时应检查演出路径和直接引用，不能只看正文行数。
+
+**如何使用补充仓库**
+
+1. 额外准备一个版本兼容的补充仓库。文件路径相对于仓库根目录，沿用 `SubGraphPath` 或 `PerformancePath` 指定的路径。
+2. 固定两份提交，用本地合并工具生成独立目录，或把上游数据导出到新目录后补入缺失的 JSON。仅一方提供的目录整目录采用该来源。上游的 `Config/Chronicle/` 只有 beta 占位图和中间包时，整目录采用补充仓库的正式图与配套文件。演出文件按相对路径优先采用公开上游，补充仓库只填缺口。请勿向 `extern/TurnBasedGameData/` 写入补丁。
+3. 在本仓库根目录执行以下命令，将示例路径换成合并后的**完整数据根**。`data:link` 从同一个数据根链接各顶层目录，不能直接传入仅含补充文件的仓库。
+
+```sh
+pnpm data:link --target "/path/to/merged/root"
+pnpm data:link --status
+pnpm --filter cli-hsr start:simple
+pnpm --filter scenario-parser extract:dialogue:v2
+```
+
+两个源仓库可分别更新。手动重新合并并切换目录后，已由上游补齐的演出会自动使用上游文件。要切回已初始化的公开上游工作树，执行 `pnpm data:link`。
 
 ### GI
 
@@ -246,7 +280,7 @@ pnpm upload
 
 上传源固定为 `packages/cli-hsr/output/`，目标为 `s3://<S3_BUCKET>/<S3_PREFIX>/`；使用 `copy` 与 checksum 比较，只复制新增或有差异的对象，不删除远端独有对象。预览需要读取权限，正式上传还需要写入权限；配置不完整或输出目录不存在时上传会失败。
 
-提取时的剧情任务图标查询依赖 PATH 中的 `s5cmd`，路径为上述前缀下的 `spriteoutput/chronicle/`；未配置完整时跳过查询，查询失败则报告错误并继续提取。
+普通任务图片优先读取 `Config/Chronicle/` 的正式主图和子图。仅在整套正式图缺失时才用 PATH 中的 `s5cmd` 查询上述前缀下的 `spriteoutput/chronicle/`。未配置完整时跳过查询，查询失败则报告错误并继续提取。具体规则见 [HSR 使用说明](packages/cli-hsr/README.md#编年史任务图片)。
 
 ## 可选：剧情类型扫描
 

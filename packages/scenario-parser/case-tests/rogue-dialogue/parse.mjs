@@ -177,7 +177,12 @@ check('空展示行与缺失配置显式保留为缺口，不用相似 ID 猜选
   assert.ok(coverage.issues.some(issue => issue.kind === 'missing-option-label' && issue.reason === 'no-option-config'));
 });
 
-const snapshot = execFileSync('git', ['-C', dataRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+// data 本身指向公开工具的占位目录，提交号应来自实际数据工作树。
+const snapshotRoot = path.dirname(fs.realpathSync(path.join(dataRoot, 'ExcelOutput')));
+if (!fs.existsSync(path.join(snapshotRoot, '.git'))) {
+  throw new Error('该案例需要上游 Git 工作树，请先在仓库根目录执行 pnpm data:link');
+}
+const snapshot = execFileSync('git', ['-C', snapshotRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const result = { snapshot, cases };
 fs.mkdirSync(outRoot, { recursive: true });
 fs.writeFileSync(path.join(outRoot, 'output.chs.json'), JSON.stringify(result, null, 2) + '\n');

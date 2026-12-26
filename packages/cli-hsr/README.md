@@ -4,13 +4,15 @@
 
 ## 输入与准备
 
-先完成 workspace 安装。`data` 是指向 `extern/TurnBasedGameData` 的 Git symlink，推荐初始化完整数据子模块：
+先完成 workspace 安装。`data` 是指向 `../../hsr-data` 的 Git symlink。`hsr-data/` 是仅跟踪 `.gitkeep` 的普通目录。首次提取前手动链接其中的顶层数据目录，默认使用上游子模块。
 
 ```sh
 git submodule update --init extern/TurnBasedGameData
+pnpm data:link
+pnpm data:link --status
 ```
 
-完整提取需要 `ExcelOutput/`、`TextMap/` 以及提取器使用的 `Config/`、`Story/` 等数据；仅有 Excel 和 TextMap 不足以替代完整数据。
+已有完整数据根时，可直接执行 `pnpm data:link --target <目录>`。目录下应有 `ExcelOutput/`、`TextMap/`、`Config/` 和 `Story/`，有 `Stages/` 时一并链接。切换入口前先停止提取和解析。
 
 ## 命令
 
@@ -32,14 +34,23 @@ git submodule update --init extern/TurnBasedGameData
 pnpm --filter cli-hsr test:rogue-tourn-events dist/checks/rogue-tourn-events
 ```
 
+## 编年史任务图片
+
+普通任务图片按整套配置选择来源。
+
+- 有正式图时，读取 `Config/Chronicle/ChronicleMainGraph.json`，沿 `SubGraphPath` 加载子图，以子图节点的 `NodeNameParam` 关联任务并读取图片。该模式不查询对象存储，单条任务缺图时留空。正式图残缺或损坏时直接报错。
+- `Config/Chronicle/` 不存在或既无正式主图也无正式子图时，整批回退到对象存储文件名匹配。只有 `ChronicleMainGraph_beta.json` 和 `ChronicleMiddleMissionPack.json` 也属于这种情况。已核对的手动文件名映射只在回退模式生效。
+
+终末任务图片继续使用 `ExcelOutput/EndmostChronicle.json`，不受普通任务图片来源影响。
+
 ## 对象存储
 
-配置和变量定义见[根说明](../../README.md#本地配置)及本包 [.env](.env)。`.env.local` 可选，优先级为进程环境变量 > `.env.local` > `.env`。只在本机文件中填写真实凭据。
+配置和变量定义见[根说明](../../README.md#本地配置与上传)及本包 [.env](.env)。`.env.local` 可选，优先级为进程环境变量 > `.env.local` > `.env`。只在本机文件中填写真实凭据。
 
-配置完整时，提取会通过 PATH 中的 `s5cmd` 查询编年史图标；上传另外依赖 PATH 中的 `rclone`。Windows 对应 `s5cmd.exe`、`rclone.exe`。未配置完整时跳过图标查询；上传则要求完整配置和已存在的 `output/`。
+仅在回退模式且配置完整时，提取才通过 PATH 中的 `s5cmd` 查询编年史图标。上传另外依赖 PATH 中的 `rclone`。Windows 对应 `s5cmd.exe`、`rclone.exe`。未配置完整时跳过图标查询；上传则要求完整配置和已存在的 `output/`。
 
 ## 备用下载脚本
 
-`download.ts` 只供不拉取完整数据子模块时手动下载 ExcelOutput 和 TextMap，不是 package.json 命令，也不提供 Config／Story。使用限制见[脚本开头](download.ts)；它会覆盖目标目录，不用于更新已初始化的数据子模块。日常使用优先采用上述 submodule 方式。
+`download.ts` 仅将 ExcelOutput 和 TextMap 下载到 `packages/cli-hsr/dist/download/`，会覆盖其中的对应目录。它不写入 `./data`，也不提供 Config／Story。用法见[脚本开头](download.ts)。
 
 开发约定见 [AGENTS.md](AGENTS.md)。
