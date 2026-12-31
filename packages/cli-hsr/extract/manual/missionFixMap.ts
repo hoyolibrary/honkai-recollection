@@ -1,8 +1,9 @@
 
 
-// 仅收录自动推算（开始任务 worldId）仍不正确的章节；千星城 602 相关章节
-// 由 assignSplitWorlds 自动搬移，不在此列（旧 500501/105007/105008/804501 四条已验证冗余移除）。
-// 若某次上游更新后章节世界漂移，先用「graph vs raw WorldID 漂移清单」核对再加入本表。
+/**
+ * @deprecated
+ * 仅收录自动推算（开始任务 worldId）仍不正确的章节；采用新的匹配逻辑之后不再需要
+ */
 export const chapterWorldMapFix : {
   [chapterId: number]: number
 } = {

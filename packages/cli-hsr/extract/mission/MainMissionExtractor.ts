@@ -11,8 +11,11 @@ import { StroyLineUIData } from "schema/StroyLineUIData";
 import { SubMission } from "schema/SubMission";
 import { WorldUnlockConfig } from "schema/WorldUnlockConfig";
 import { getUrl } from "../../url";
-import { chapterWorldMapFix, endmostChapterIds, mainMissionIconStemFix } from "../manual/missionFixMap";
-import { loadMissionIcons } from "./chronicleIcons";
+import { endmostChapterIds, mainMissionIconStemFix } from "../manual/missionFixMap";
+import { loadChronicleAssets } from "./chronicleIcons";
+import type { WorldDataConfig } from "schema/WorldDataConfig";
+
+type ChronicleAssets = Awaited<ReturnType<typeof loadChronicleAssets>>;
 
 const ChronicleIconAssetPrefix = "SpriteOutput/chronicle";
 
@@ -193,9 +196,13 @@ interface ChronicleIconFiles {
 }
 
 export class MainMissionExtractor {
-  private static sharedIcons?: { root: string; icons: Map<number, string | undefined> };
+  private static sharedChronicle?: { root: string; assets: ChronicleAssets };
+  chronicle?: ChronicleAssets["config"];
+  worldDataConfigs: WorldDataConfig[] = [];
+  private readonly worldByName = new Map<string, number | undefined>();
+  private readonly worldByChapter = new Map<number, number>();
 
-  private lang: string;
+  readonly lang: string;
   constructor(lang: string) {
     this.lang = lang;
   }
@@ -266,7 +273,20 @@ export class MainMissionExtractor {
 
     await this.loadSubOwnership();
     await TextMap.loadMap(this.lang);
-    this.mainMissionIconMap = await this.getSharedMainMissionIconMap();
+    const { config, icons } = await this.getSharedChronicle();
+    this.mainMissionIconMap = icons;
+    this.chronicle = config;
+    this.worldDataConfigs = JSONBig.parse(await fs.readFile("./data/ExcelOutput/WorldDataConfig.json", "utf8"));
+    this.worldByName.clear();
+    for (const world of this.worldDataConfigs) {
+      const name = TextMap.getText(this.lang, world.WorldName?.Hash);
+      // StageName 与 WorldName 的 Hash 不共用，只接受当前语言下唯一的非空名称。
+      if (name) this.worldByName.set(name, this.worldByName.has(name) ? undefined : world.ID);
+    }
+    this.worldByChapter.clear();
+    for (const node of config?.chapters ?? []) {
+      if (node.SubGraphPath && node.NodeNameParam && node.World) this.worldByChapter.set(node.NodeNameParam, node.World);
+    }
   }
 
   /**
@@ -319,14 +339,14 @@ export class MainMissionExtractor {
     return "";
   }
 
-  private async getSharedMainMissionIconMap() {
+  private async getSharedChronicle() {
     const root = await fs.realpath("./data");
-    const cached = MainMissionExtractor.sharedIcons;
-    if (cached?.root === root) return cached.icons;
+    const cached = MainMissionExtractor.sharedChronicle;
+    if (cached?.root === root) return cached.assets;
 
-    const icons = await loadMissionIcons(root, () => this.loadBucketIcons());
-    MainMissionExtractor.sharedIcons = { root, icons };
-    return icons;
+    const assets = await loadChronicleAssets(root, () => this.loadBucketIcons());
+    MainMissionExtractor.sharedChronicle = { root, assets };
+    return assets;
   }
 
   private async loadBucketIcons() {
@@ -673,6 +693,12 @@ export class MainMissionExtractor {
   //   );
   // }
 
+  private chapterWorld(id: number, stageName: string, startWorld?: number) {
+    // 空章不凭标题挂地图。assignSplitWorlds 已确定的子世界优先于父世界的名称和主图。
+    if (startWorld == null || this.splitWorldIds.has(startWorld)) return startWorld;
+    return this.worldByName.get(stageName) ?? this.worldByChapter.get(id) ?? startWorld;
+  }
+
   getChapters(mainMissions: HsrMainMission[]) {
     const mainMissionsByChapter = _.groupBy(mainMissions, x => x.chapterId || 0);
     const successorMap = buildSuccessorMap(mainMissions);
@@ -688,6 +714,7 @@ export class MainMissionExtractor {
       );
 
       const chapterName = TextMap.getText(this.lang, d.ChapterName?.Hash);
+      const stageName = TextMap.getText(this.lang, d.StageName?.Hash);
       const chapterNames = { chapter: chapterName };
       TextMap.setTagInfo(this.lang, d.ChapterName?.Hash, {
         category: {
@@ -712,13 +739,12 @@ export class MainMissionExtractor {
         code: d.ID + "",
         name: chapterName,
         desc: TextMap.getText(this.lang, d.ChapterDesc?.Hash),
-        stageName: TextMap.getText(this.lang, d.StageName?.Hash),
+        stageName,
         chapterType: d.ChapterType,
         icon: getUrl(d.ChapterIconPath),
         startMission: d.OriginMainMission,
         endMission: d.FinalMainMission,
-        // 章节剧情可跨多张地图展开，worldId 只跟随开始任务（手工覆盖优先），禁止按成员多数投票
-        worldId: chapterWorldMapFix[d.ID] ?? startMission?.worldId,
+        worldId: this.chapterWorld(d.ID, stageName, startMission?.worldId),
         type: origin?.type ?? startMission?.type,
         isEndmost: endmostChapterIds.includes(d.ID),
         missionIds,
@@ -780,8 +806,7 @@ export class MainMissionExtractor {
     });
   }
 
-  getExtractedData() {
-    const mainMissions = this.getMainMissions();
+  getExtractedData(mainMissions = this.getMainMissions()) {
     const mainMissionPacks = this.getMainMissionPacks(mainMissions);
     const chapters = this.getChapters(mainMissions);
     const storylines = this.getStorylineCombos();
@@ -918,10 +943,9 @@ export class MainMissionExtractor {
         missionStoryCompare(chapterMissionIds, missionMap),
       );
 
-      // 章节 worldId 只跟随开始任务（其 worldId 已在上一步完成邻接修正），手工覆盖优先；
-      // 章节剧情可跨多张地图展开，禁止按成员多数投票
+      // 起始任务可能经过邻接修正，清理后按同一规则重新判定。
       const startMission = missions.find(m => m.id === chapter.startMission) || missions.find(m => m.data.desc) || missions[0];
-      const correctWorldId = chapterWorldMapFix[chapter.id] ?? startMission?.data.worldId;
+      const correctWorldId = this.chapterWorld(chapter.id, chapter.stageName, startMission?.data.worldId);
       if (correctWorldId) {
         chapter.worldId = correctWorldId;
       }

@@ -1,8 +1,8 @@
 import fs from "fs/promises";
 import JSONBig from "json-bigint";
 import path from "path";
+import { buildChronicleGraph } from "./chronicleGraph";
 import { MainMissionExtractor } from "./MainMissionExtractor";
-import { WorldDataConfig } from "schema/WorldDataConfig";
 import { SubMission } from "schema/SubMission";
 import TextMap from "../../text";
 import { getUrl } from "../../url";
@@ -17,8 +17,14 @@ export async function extractMissionData(lang: string, rootPath: string) {
   const extractor = new MainMissionExtractor(lang);
   await extractor.init();
 
-  const graph = extractor.getExtractedData();
+  const missions = extractor.getMainMissions();
+  const graph = extractor.getExtractedData(missions);
   await fs.writeFile(path.join(outpath, "graph.json"), JSON.stringify(graph, null, 2));
+
+  const config = await buildChronicleGraph(extractor, missions, graph);
+  const configFile = path.join(outpath, "graph-config.json");
+  if (config) await fs.writeFile(configFile, JSON.stringify(config));
+  else await fs.rm(configFile, { force: true });
 
   // 子任务归属映射（MissionInfo 权威口径）：供剧情提取器等工具使用，不进前端展示数据 graph.json
   const subOwner: [number, number][] = [];
@@ -27,9 +33,7 @@ export async function extractMissionData(lang: string, rootPath: string) {
   }
   await fs.writeFile(path.join(outpath, "subowner.json"), JSON.stringify(subOwner));
 
-  const json1 = await fs.readFile(`./data/ExcelOutput/WorldDataConfig.json`, "utf-8");
-  const worldDataConfigs: WorldDataConfig[] = JSONBig.parse(json1);
-  const worlds = worldDataConfigs.map(w => {
+  const worlds = extractor.worldDataConfigs.map(w => {
     return {
       id: w.ID,
       name: TextMap.getText(lang, w.WorldName?.Hash),

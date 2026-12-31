@@ -34,6 +34,16 @@ pnpm data:link --status
 pnpm --filter cli-hsr test:rogue-tourn-events dist/checks/rogue-tourn-events
 ```
 
+## 编年史剧情图对照
+
+常规提取保留 `<lang>/mission/graph.json`。有正式编年史配置时，同时生成 `<lang>/mission/graph-config.json`。单独执行 `pnpm test:chronicle` 可重新生成中文对照图，`pnpm test:chronicle --all` 处理全部语言。对照命令只写新版文件。
+
+- 旧图按任务追踪、接取条件和任务包构建，供完整任务查询和剧情解析使用。目录不为无起始任务的章节指定世界。已按解锁链划入子世界的章节保留拆分结果，例如千星城。其余章节先用同语言下的 `StageName` 唯一匹配 `WorldName`，再依次回退到正式编年史子图入口的 `World` 和起始任务世界。
+- 新图从 `ChronicleMainGraph` 的显式子图引用选取任务。主图和子图的 `ID` 各自独立，`NodeNameParam` 分别映射章节、视角或任务。主图的世界字段优先，缺失时沿用既有章节归属。终末专章沿用 Excel。
+- `chapterEdges` 和 `edges` 按 `ConnectionList` 输出展示连线。主图穿过 WorldNode 和 DotNode，子图穿过 LineNode。为复用画布样式，展示边使用 track；不能据此推断接取条件。`LogicConnectionList`、`LastMission` 和中间任务包不直接生成展示边。
+- `related` 按展示任务 ID 列出显式关联的其他任务 ID，来源为 `LastMission` 和 `ChronicleMiddleMissionPack`。前端可据此定位卡片和展示任务摘要，不按 ID 区间扩展。
+- `positions` 按 chapter 或 mission 前缀保存原始坐标，`covers` 保存章节封面。普通卡片读取子图图片与主任务文案，即便同 ID 另有终末记录。视角取 LineNode 对应的 StroyLineUIData，成员按子图内的 BelongingLine 和同号标记的横坐标区间确定。
+
 ## 编年史任务图片
 
 普通任务图片按整套配置选择来源。

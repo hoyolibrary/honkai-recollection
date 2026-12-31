@@ -7,11 +7,4 @@ node_modules
 
 *.log
 
-/test/*
-!/test/xxhash.ts
-!/test/rogue-tourn-events.ts
-!/test/gridfight-properties.test.ts
-!/test/mission-icons.test.ts
-!/test/chronicle-icons.test.ts
-!/test/endmost-chronicle.test.ts
-!/test/upload.test.ts
+/test/local/

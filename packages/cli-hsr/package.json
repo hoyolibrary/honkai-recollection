@@ -8,6 +8,7 @@
     "start": "tsx --import ../../scripts/use-hsr-data.mjs ./extract/index.ts",
     "start:simple": "tsx --import ../../scripts/use-hsr-data.mjs ./extract/index.ts --simple",
     "upload": "tsx ./upload.ts",
+    "test:chronicle": "tsx --import ../../scripts/use-hsr-data.mjs ./test/chronicle-graph.ts",
     "test:upload": "tsx --test ./test/upload.test.ts",
     "test:rogue-tourn-events": "tsx --import ../../scripts/use-hsr-data.mjs ./test/rogue-tourn-events.ts"
   },
