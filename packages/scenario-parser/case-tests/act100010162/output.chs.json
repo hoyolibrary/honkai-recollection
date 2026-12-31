@@ -3309,6 +3309,117 @@
           "156"
         ],
         "elationPerformanceNumberAppearsInText": true
+      },
+      {
+        "avatar": {
+          "id": 1503,
+          "name": "真珠",
+          "element": {
+            "id": "Ice",
+            "name": "冰"
+          },
+          "path": {
+            "id": "Elation",
+            "name": "欢愉"
+          },
+          "elationPriorities": [
+            104
+          ],
+          "source": {
+            "index": "packages/cli-hsr/output/CHS/avatars/index.json",
+            "detail": "packages/cli-hsr/output/CHS/avatars/1503.json"
+          }
+        },
+        "branchIndexes": [
+          86
+        ],
+        "talkSentenceIds": [
+          100025171,
+          100025172
+        ],
+        "ratingValues": [
+          "73"
+        ],
+        "ratingState": "numeric",
+        "containsUnmeasurable": false,
+        "textNumericValues": [
+          "73",
+          "104"
+        ],
+        "elationPerformanceNumbers": [
+          "104"
+        ],
+        "elationPerformanceNumberAppearsInText": true
+      },
+      {
+        "avatar": {
+          "id": 1514,
+          "name": "艾莲",
+          "element": {
+            "id": "Ice",
+            "name": "冰"
+          },
+          "path": {
+            "id": "Warrior",
+            "name": "毁灭"
+          },
+          "elationPriorities": [],
+          "source": {
+            "index": "packages/cli-hsr/output/CHS/avatars/index.json",
+            "detail": "packages/cli-hsr/output/CHS/avatars/1514.json"
+          }
+        },
+        "branchIndexes": [
+          87
+        ],
+        "talkSentenceIds": [
+          100025173
+        ],
+        "ratingValues": [
+          "45"
+        ],
+        "ratingState": "numeric",
+        "containsUnmeasurable": false,
+        "textNumericValues": [
+          "45"
+        ],
+        "elationPerformanceNumbers": [],
+        "elationPerformanceNumberAppearsInText": false
+      },
+      {
+        "avatar": {
+          "id": 1515,
+          "name": "耀嘉音",
+          "element": {
+            "id": "Quantum",
+            "name": "量子"
+          },
+          "path": {
+            "id": "Shaman",
+            "name": "同谐"
+          },
+          "elationPriorities": [],
+          "source": {
+            "index": "packages/cli-hsr/output/CHS/avatars/index.json",
+            "detail": "packages/cli-hsr/output/CHS/avatars/1515.json"
+          }
+        },
+        "branchIndexes": [
+          88
+        ],
+        "talkSentenceIds": [
+          100025174
+        ],
+        "ratingValues": [
+          "57"
+        ],
+        "ratingState": "numeric",
+        "containsUnmeasurable": false,
+        "textNumericValues": [
+          "57"
+        ],
+        "elationPerformanceNumbers": [],
+        "elationPerformanceNumberAppearsInText": false
       }
     ]
   },
@@ -8402,6 +8513,182 @@
               "RPG.GameCore.PlayAndWaitSimpleTalk",
               "RPG.GameCore.TriggerCustomString"
             ]
+          },
+          {
+            "index": 86,
+            "condition": {
+              "kind": "local-player-avatar-in",
+              "sourceType": "RPG.GameCore.ByLocalPlayerAvatarID",
+              "avatarIds": [
+                1503
+              ],
+              "avatars": [
+                {
+                  "id": 1503,
+                  "name": "真珠",
+                  "element": {
+                    "id": "Ice",
+                    "name": "冰"
+                  },
+                  "path": {
+                    "id": "Elation",
+                    "name": "欢愉"
+                  },
+                  "elationPriorities": [
+                    104
+                  ],
+                  "source": {
+                    "index": "packages/cli-hsr/output/CHS/avatars/index.json",
+                    "detail": "packages/cli-hsr/output/CHS/avatars/1503.json"
+                  }
+                }
+              ],
+              "label": "当前角色为：真珠"
+            },
+            "talks": [
+              {
+                "sourceType": "RPG.GameCore.PlayAndWaitSimpleTalk",
+                "playback": "play-and-wait",
+                "lines": [
+                  {
+                    "id": 100025171,
+                    "speaker": null,
+                    "text": "定分枪的眼睛看着真珠：「<unbreak>73</unbreak>分？」它的目光来回梭巡，好像在认真专注地端详、揣摩、分析一件艺术品。",
+                    "source": {
+                      "output": "packages/cli-hsr/output/CHS/scenario/talksentence.json",
+                      "voiceId": null
+                    }
+                  },
+                  {
+                    "id": 100025172,
+                    "speaker": null,
+                    "text": "最终，它轻轻一眨，似有所悟，「哈哈！<unbreak>104</unbreak>分！」它宣布，随后心满意足地闭上了眼。",
+                    "source": {
+                      "output": "packages/cli-hsr/output/CHS/scenario/talksentence.json",
+                      "voiceId": null
+                    }
+                  }
+                ]
+              }
+            ],
+            "waitsForTalkFinish": false,
+            "emittedSignals": [
+              "100010162_End"
+            ],
+            "sourceTaskTypes": [
+              "RPG.GameCore.PlayAndWaitSimpleTalk",
+              "RPG.GameCore.TriggerCustomString"
+            ]
+          },
+          {
+            "index": 87,
+            "condition": {
+              "kind": "local-player-avatar-in",
+              "sourceType": "RPG.GameCore.ByLocalPlayerAvatarID",
+              "avatarIds": [
+                1514
+              ],
+              "avatars": [
+                {
+                  "id": 1514,
+                  "name": "艾莲",
+                  "element": {
+                    "id": "Ice",
+                    "name": "冰"
+                  },
+                  "path": {
+                    "id": "Warrior",
+                    "name": "毁灭"
+                  },
+                  "elationPriorities": [],
+                  "source": {
+                    "index": "packages/cli-hsr/output/CHS/avatars/index.json",
+                    "detail": "packages/cli-hsr/output/CHS/avatars/1514.json"
+                  }
+                }
+              ],
+              "label": "当前角色为：艾莲"
+            },
+            "talks": [
+              {
+                "sourceType": "RPG.GameCore.PlayAndWaitSimpleTalk",
+                "playback": "play-and-wait",
+                "lines": [
+                  {
+                    "id": 100025173,
+                    "speaker": null,
+                    "text": "定分枪的眼睛看着艾莲：「<unbreak>45</unbreak>分！」它宣布。",
+                    "source": {
+                      "output": "packages/cli-hsr/output/CHS/scenario/talksentence.json",
+                      "voiceId": null
+                    }
+                  }
+                ]
+              }
+            ],
+            "waitsForTalkFinish": false,
+            "emittedSignals": [
+              "100010162_End"
+            ],
+            "sourceTaskTypes": [
+              "RPG.GameCore.PlayAndWaitSimpleTalk",
+              "RPG.GameCore.TriggerCustomString"
+            ]
+          },
+          {
+            "index": 88,
+            "condition": {
+              "kind": "local-player-avatar-in",
+              "sourceType": "RPG.GameCore.ByLocalPlayerAvatarID",
+              "avatarIds": [
+                1515
+              ],
+              "avatars": [
+                {
+                  "id": 1515,
+                  "name": "耀嘉音",
+                  "element": {
+                    "id": "Quantum",
+                    "name": "量子"
+                  },
+                  "path": {
+                    "id": "Shaman",
+                    "name": "同谐"
+                  },
+                  "elationPriorities": [],
+                  "source": {
+                    "index": "packages/cli-hsr/output/CHS/avatars/index.json",
+                    "detail": "packages/cli-hsr/output/CHS/avatars/1515.json"
+                  }
+                }
+              ],
+              "label": "当前角色为：耀嘉音"
+            },
+            "talks": [
+              {
+                "sourceType": "RPG.GameCore.PlayAndWaitSimpleTalk",
+                "playback": "play-and-wait",
+                "lines": [
+                  {
+                    "id": 100025174,
+                    "speaker": null,
+                    "text": "定分枪的眼睛看着耀嘉音：「<unbreak>57</unbreak>分！」它宣布。",
+                    "source": {
+                      "output": "packages/cli-hsr/output/CHS/scenario/talksentence.json",
+                      "voiceId": null
+                    }
+                  }
+                ]
+              }
+            ],
+            "waitsForTalkFinish": false,
+            "emittedSignals": [
+              "100010162_End"
+            ],
+            "sourceTaskTypes": [
+              "RPG.GameCore.PlayAndWaitSimpleTalk",
+              "RPG.GameCore.TriggerCustomString"
+            ]
           }
         ]
       },
@@ -8666,9 +8953,9 @@
   },
   "diagnostics": {
     "sourceTypeCounts": {
-      "RPG.GameCore.TriggerCustomString": 89,
-      "RPG.GameCore.ByLocalPlayerAvatarID": 85,
-      "RPG.GameCore.PlayAndWaitSimpleTalk": 69,
+      "RPG.GameCore.TriggerCustomString": 92,
+      "RPG.GameCore.ByLocalPlayerAvatarID": 88,
+      "RPG.GameCore.PlayAndWaitSimpleTalk": 72,
       "RPG.GameCore.PlaySimpleTalk": 29,
       "RPG.GameCore.WaitSimpleTalkFinish": 19,
       "RPG.GameCore.WaitCustomString": 2,
@@ -8684,19 +8971,19 @@
       "RPG.GameCore.TargetFetchAdvPropEx": 1,
       "RPG.GameCore.WaitPerformanceEnd": 1
     },
-    "switchBranchCount": 86,
-    "avatarPredicateBranchCount": 85,
+    "switchBranchCount": 89,
+    "avatarPredicateBranchCount": 88,
     "trailblazerPredicateBranchCount": 1,
-    "distinctAvatarIdCount": 87,
+    "distinctAvatarIdCount": 90,
     "duplicateAvatarIds": [
       1111
     ],
-    "talkReferenceCount": 126,
-    "distinctTalkSentenceIdCount": 125,
+    "talkReferenceCount": 130,
+    "distinctTalkSentenceIdCount": 129,
     "randomChoiceCount": 11,
     "randomWeightSum": 0.9999999999999998,
-    "characterScoreRowCount": 88,
-    "elationCharacterCount": 5,
+    "characterScoreRowCount": 91,
+    "elationCharacterCount": 6,
     "missingTalkSentenceIds": [],
     "missingAvatarIds": [],
     "warnings": [

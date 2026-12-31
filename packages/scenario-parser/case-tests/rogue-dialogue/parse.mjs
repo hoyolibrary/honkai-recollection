@@ -94,14 +94,19 @@ check('差分宇宙复用正文但选项 ID / 配置不同，模板与参数均�
   assert.equal(options(item)[0].config.DescValue2, 3);
   assert.deepEqual(talks(item).map(event => event.sentence.id), talks(cases[4]).map(event => event.sentence.id));
 });
-check('新版 Opt 路径缺失时可通过 RogueDialogueOption 显式关联展示表', () => {
+check('新版 Opt 提供展示 ID，Excel 保留参数并可独立回退', () => {
   const item = cases[4];
-  assert.ok(item.diagnostics.some(entry => entry.kind === 'missing-option-file'));
+  assert.ok(!item.diagnostics.some(entry => entry.kind === 'missing-option-file'));
   assert.equal(options(item).length, 3);
-  assert.ok(options(item).every(event => event.resolution === 'excel-option' && event.label));
+  assert.ok(options(item).every(event => event.resolution === 'local-opt' && event.label));
   assert.equal(options(item)[0].rogueOptionId, 1030501);
   assert.equal(options(item)[0].displayId, 210305);
-  assert.ok(options(item)[0].config.ParamList.length);
+  assert.ok(options(item)[0].excelConfig.ParamList.length);
+  const fallback = extract(item.graphPath, 'missing/Opt0710301.json');
+  assert.ok(fallback.diagnostics.some(entry => entry.kind === 'missing-option-file'));
+  assert.ok(options(fallback).every(event => event.resolution === 'excel-option'));
+  assert.deepEqual(options(fallback).map(event => event.config), options(item).map(event => event.excelConfig));
+  assert.deepEqual(options(fallback).map(event => event.label), options(item).map(event => event.label));
 });
 check('寰宇蝗灾独立 LevelGraphPath / OptionPath 与特殊选项元数据', () => {
   assert.equal(options(cases[5])[0].config.SpecialOptionID, 2);
@@ -167,22 +172,34 @@ for (const [graphPath, graph] of inventory.files) {
 }
 check('入口驱动扩面巡检确实覆盖指定两句且每句仅命中一个演出文件', () => {
   for (const target of [403058523, 403818312]) assert.equal(coverage.targetReferences[target].length, 1);
-  assert.ok(coverage.graphCount > 900);
+  assert.deepEqual(coverage.missingFiles, []);
+  assert.equal(coverage.graphCount, 932);
+  assert.equal(coverage.resolutions.unresolved, 5);
   assert.equal(coverage.diagnostics['missing-sentence'] ?? 0, 0);
 });
 check('空展示行与缺失配置显式保留为缺口，不用相似 ID 猜选项文本', () => {
   const empty = coverage.issues.filter(issue => issue.kind === 'missing-option-label' && issue.graphPath.endsWith('/Act0390101.json'));
   assert.equal(empty.length, 4);
   assert.ok(empty.every(issue => issue.reason === 'display-has-no-title'));
-  assert.ok(coverage.issues.some(issue => issue.kind === 'missing-option-label' && issue.reason === 'no-option-config'));
+  const missing = coverage.issues.filter(issue => issue.kind === 'missing-option-label' && issue.reason === 'no-option-config');
+  assert.deepEqual(missing.map(issue => issue.rogueOptionId), [411003]);
 });
 
-// data 本身指向公开工具的占位目录，提交号应来自实际数据工作树。
-const snapshotRoot = path.dirname(fs.realpathSync(path.join(dataRoot, 'ExcelOutput')));
-if (!fs.existsSync(path.join(snapshotRoot, '.git'))) {
-  throw new Error('该案例需要上游 Git 工作树，请先在仓库根目录执行 pnpm data:link');
+// 合并视图由上游、补充数据与合并规则共同确定；普通检出沿用 Git 提交号。
+const excel = path.join(dataRoot, 'ExcelOutput');
+const snapshotRoot = path.dirname(fs.realpathSync(excel));
+function readSnapshot() {
+  if (fs.existsSync(path.join(snapshotRoot, '.git'))) {
+    return execFileSync('git', ['-C', snapshotRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  }
+  // realpath 会继续穿透视图中的目录链接，需要保留入口指向的视图路径。
+  const target = fs.lstatSync(excel).isSymbolicLink() ? path.resolve(dataRoot, fs.readlinkSync(excel)) : excel;
+  const lock = path.resolve(target, '../../inputs.lock.json');
+  const { upstream, supplement, rulesSha256 } = JSON.parse(fs.readFileSync(lock, 'utf8')).pins;
+  assert.ok(upstream && supplement && rulesSha256, '合并视图缺少快照信息');
+  return `upstream=${upstream}, supplement=${supplement}, rules=${rulesSha256}`;
 }
-const snapshot = execFileSync('git', ['-C', snapshotRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const snapshot = readSnapshot();
 const result = { snapshot, cases };
 fs.mkdirSync(outRoot, { recursive: true });
 fs.writeFileSync(path.join(outRoot, 'output.chs.json'), JSON.stringify(result, null, 2) + '\n');
@@ -208,6 +225,7 @@ for (const [caseIndex, item] of cases.entries()) {
         const target = edge?.targets.map(target => `[${target.sequence}](#${anchor(target.sequence)})`).join(' / ');
         lines.push(`- **选项** ${escape(event.label)}（${event.sentence?.id ?? `RogueOptionID=${event.rogueOptionId}`}） → ${target || '等待运行时事件；本图未提供直接跳转'}`);
         if (event.descriptionTemplate) lines.push(`  <br>效果模板：${escape(event.descriptionTemplate)}`);
+        if (event.excelConfig) lines.push(`  <br>Excel 配置：<code>${escape(JSON.stringify(event.excelConfig))}</code>`);
         if (event.config) lines.push(`  <br>配置：<code>${escape(JSON.stringify(event.config))}</code>`);
         lines.push('');
       }

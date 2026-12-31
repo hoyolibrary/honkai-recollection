@@ -1,5 +1,5 @@
 {
-  "snapshot": "4ce30f69b32dc259ab9a8da3ba57035485103221",
+  "snapshot": "upstream=dde48a7383175f4f12782d145f57c3054d3a5c93, supplement=729de5fab79fecf1c99fbc4c075012d57e5d3d1e, rules=f3d483590482295d81394c457c7426eb7cd0da275b0cb28ee655ffaeba5b7e45",
   "cases": [
     {
       "name": "未来学大会•其三",
@@ -2095,7 +2095,7 @@
           "sentence": null,
           "rogueOptionId": 1030501,
           "label": "杰姆·哈克的藏品。",
-          "resolution": "excel-option",
+          "resolution": "local-opt",
           "displayId": 210305,
           "display": {
             "OptionDisplayID": 210305,
@@ -2108,8 +2108,13 @@
           },
           "descriptionTemplate": "获得#1-#2个随机2星祝福。",
           "inlineText": null,
-          "configSource": "ExcelOutput/RogueDialogueOption.json",
+          "configSource": "Config/Level/Rogue/RogueDialogue/RogueEventTourn3/Event0710301/Opt0710301.json",
           "config": {
+            "OptionID": 1030501,
+            "DisplayID": 210305,
+            "DynamicMap": {}
+          },
+          "excelConfig": {
             "OptionID": 1030501,
             "OptionDisplayID": 210305,
             "ParamList": [
@@ -2141,7 +2146,7 @@
           "sentence": null,
           "rogueOptionId": 1030201,
           "label": "转身走开。",
-          "resolution": "excel-option",
+          "resolution": "local-opt",
           "displayId": 210302,
           "display": {
             "OptionDisplayID": 210302,
@@ -2154,8 +2159,13 @@
           },
           "descriptionTemplate": "获得#1宇宙碎片。",
           "inlineText": null,
-          "configSource": "ExcelOutput/RogueDialogueOption.json",
+          "configSource": "Config/Level/Rogue/RogueDialogue/RogueEventTourn3/Event0710301/Opt0710301.json",
           "config": {
+            "OptionID": 1030201,
+            "DisplayID": 210302,
+            "DynamicMap": {}
+          },
+          "excelConfig": {
             "OptionID": 1030201,
             "OptionDisplayID": 210302,
             "ParamList": [
@@ -2184,7 +2194,7 @@
           "sentence": null,
           "rogueOptionId": 1030701,
           "label": "付出代价…延续它的运转。",
-          "resolution": "excel-option",
+          "resolution": "local-opt",
           "displayId": 210307,
           "display": {
             "OptionDisplayID": 210307,
@@ -2197,8 +2207,13 @@
           },
           "descriptionTemplate": "全部角色各自损失<unbreak>#1[i]%</unbreak>当前生命值，并获得#2个随机1-3星祝福。",
           "inlineText": null,
-          "configSource": "ExcelOutput/RogueDialogueOption.json",
+          "configSource": "Config/Level/Rogue/RogueDialogue/RogueEventTourn3/Event0710301/Opt0710301.json",
           "config": {
+            "OptionID": 1030701,
+            "DisplayID": 210307,
+            "DynamicMap": {}
+          },
+          "excelConfig": {
             "OptionID": 1030701,
             "OptionDisplayID": 210307,
             "ParamList": [
@@ -2304,10 +2319,6 @@
         }
       ],
       "diagnostics": [
-        {
-          "kind": "missing-option-file",
-          "source": "Config/Level/Rogue/RogueDialogue/RogueEventTourn3/Event0710301/Opt0710301.json"
-        },
         {
           "kind": "missing-inline-hash",
           "pointer": "$.OnStartSequece.0.TaskList.4.OptionList.0",

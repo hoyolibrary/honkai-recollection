@@ -116,7 +116,8 @@ export function createExtractor(dataRoot) {
           label, resolution, displayId: displayId ?? null, display: display ?? null,
           descriptionTemplate: text(display?.OptionDesc), inlineText: inline,
           configSource: local ? optionPath : excel ? 'ExcelOutput/RogueDialogueOption.json' : null,
-          config: local ?? excel ?? null, raw: node });
+          config: local ?? excel ?? null,
+          ...(local && excel ? { excelConfig: excel } : {}), raw: node });
       } else if (node.TalkSentenceID != null) {
         events.push({ ...base, kind: 'talk', sentence: sentence(node.TalkSentenceID, pointer), raw: node });
       }

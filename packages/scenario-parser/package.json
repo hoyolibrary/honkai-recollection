@@ -7,6 +7,7 @@
     "extract:dialogue": "node --import ../../scripts/use-hsr-data.mjs ./src/extract-dialogue-quick.mjs",
     "extract:dialogue:v2": "node --import ../../scripts/use-hsr-data.mjs ./src/extract-dialogue-quickv2.mjs",
     "test:act100010162": "node --import ../../scripts/use-hsr-data.mjs ./case-tests/act100010162/parse.mjs",
+    "test:chapter105007": "node --import ../../scripts/use-hsr-data.mjs ./case-tests/chapter105007/parse.mjs",
     "test:rogue-dialogue": "node --import ../../scripts/use-hsr-data.mjs ./case-tests/rogue-dialogue/parse.mjs"
   },
   "dependencies": {

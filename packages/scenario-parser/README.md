@@ -34,20 +34,22 @@ pnpm --filter scenario-parser extract:dialogue:v2
 | `pnpm --filter scenario-parser extract:dialogue` | 原始数据 + HSR CHS 输出；v1 速览写入 `output/dialogue/` |
 | `pnpm --filter scenario-parser extract:dialogue:v2` | 原始数据 + HSR CHS 输出；v2 速览写入 `output/v2/` |
 | `pnpm --filter scenario-parser test:act100010162` | 原始数据 + 默认位置的 HSR CHS 台词、角色、属性与命途输出；默认重写该案例的 `output.chs.json` |
+| `pnpm --filter scenario-parser test:chapter105007` | 原始数据与 CHS 任务图、台词输出，默认重写章节 JSON 与 Markdown |
 | `pnpm --filter scenario-parser test:rogue-dialogue` | 直接读取原始数据，不需要 HSR 输出或富文本构建；默认重写该案例的 JSON 和 Markdown 产物 |
 
-`pnpm test:scenario` 在根目录依次运行上面两个案例。Rogue 案例从 `ExcelOutput/` 所在的实际 Git 工作树读取提交号，使用[案例记录](case-tests/rogue-dialogue/report.md)中的 4.5 快照 `4ce30f69`。用 `pnpm data:link --target <工作树目录>` 指定对应的上游检出。4.8 已补入 `Opt0710301.json`，在该版本运行时，旧案例对 `missing-option-file` 的断言会失败。
+`pnpm test:scenario` 在根目录依次运行定分枪、章节 105007 和 Rogue 三个案例。当前基线为 4.8。Rogue 从上游工作树读取 Git 提交号，使用合并视图时从 `inputs.lock.json` 读取上游、补充数据和合并规则标识。
 
-两个案例都会写文件。可用以下命令将产物写入缓存目录，保留原有案例结果。
+三个案例都会写文件。可用以下命令将产物写入缓存目录，保留原有案例结果。
 
 ```sh
 pnpm --filter scenario-parser test:act100010162 .cache/act100010162/output.chs.json
+pnpm --filter scenario-parser test:chapter105007 .cache/chapter105007
 pnpm --filter scenario-parser test:rogue-dialogue .cache/rogue-dialogue
 ```
 
 这些相对输出路径以本包工作目录为准。案例断言针对指定样本和数据快照；升级原始数据后，应核对样本变化。
 
-主线 v1、v2 的 HSR 输出默认读取 `packages/cli-hsr/output/CHS`；环境变量 `CLI_HSR_OUTPUT` 可以改为另一份 **CHS 目录**，相对值按当前工作目录解析。此覆盖项只适用于两个主线入口，不适用于 Act 案例；本包不会自动加载 HSR 的 `.env`／`.env.local`。
+主线 v1、v2 的 HSR 输出默认读取 `packages/cli-hsr/output/CHS`；环境变量 `CLI_HSR_OUTPUT` 可以改为另一份 **CHS 目录**，相对值按当前工作目录解析。此覆盖项只适用于两个主线入口，不适用于 Act 和章节案例；本包不会自动加载 HSR 的 `.env`／`.env.local`。
 
 例如在仓库根目录使用 PowerShell：
 

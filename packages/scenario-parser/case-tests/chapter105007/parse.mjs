@@ -7,6 +7,8 @@ import JSONBigFactory from "json-bigint";
 const JSONBig = JSONBigFactory({ storeAsString: true });
 const caseRoot = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(caseRoot, "../..");
+const outRoot = path.resolve(process.argv[2] ?? caseRoot);
+await fs.mkdir(outRoot, { recursive: true });
 const dataRoot = path.join(packageRoot, "data");
 const cliHsrChsOutputRoot = path.resolve(packageRoot, "../cli-hsr/output/CHS");
 
@@ -347,15 +349,12 @@ const performanceIndexRows = [];
   }
 }
 const deadPerformanceRows = performanceIndexRows.filter(row => !row.exists);
-assert.equal(
-  performanceIndexRows.length,
-  deadPerformanceRows.length,
-  "expected every chapter performance path to be missing from the dump",
-);
-assert(
-  performanceIndexRows.length >= 100,
-  "expected a substantial performance index for the chapter",
-);
+assert.equal(performanceIndexRows.length, 114);
+assert.deepEqual(deadPerformanceRows.map(row => row.path), [], "missing chapter performances");
+for (const row of performanceIndexRows) {
+  const graph = await readJson(row.path);
+  assert.ok(Array.isArray(graph.OnStartSequece), row.path);
+}
 
 // --- 场景层（GroupGraph）足迹 --------------------------------------------------
 
@@ -964,8 +963,7 @@ function renderProxyBlock(block, lines) {
 const proxyDocLines = [
   `# 代理解析演示：任务 ${PROXY_DEMO_MISSION}（章节 ${PROXY_CHAPTER_ID}）分支台词格式样例`,
   "",
-  `> 目标章节 ${CHAPTER_ID}【${CHAPTER_TITLE}】的演出图未进入当前数据快照，无法在其上产出分支结构。`,
-  `> 本文件改用同规格、数据完整的开拓续闻章节 ${PROXY_CHAPTER_ID} 中的任务 ${PROXY_DEMO_MISSION}，`,
+  `> 保留章节 ${PROXY_CHAPTER_ID} 的任务 ${PROXY_DEMO_MISSION} 作为跨章节对照，`,
   `> 演示「演出图（分支拓扑）+ 台词字典（正文）」合并后的目标格式：`,
   `> 正文按顺序排列；选项以缩进分支展开；每个分支结尾给出汇合点跳转引用。`,
   "> 生成方法：DS/Story 图内 `OptionTalkInfo` 提供选项文本，`TriggerCustomString/WaitCustomString`（形如 `TalkSentence_{id}` 或 `Wait_Option_*`）提供分支边与汇合边，",
@@ -975,7 +973,7 @@ const proxyDocLines = [
 for (const block of proxyDemo.blocks) {
   renderProxyBlock(block, proxyDocLines);
 }
-const proxyMdPath = path.join(caseRoot, "proxy-1040537.chs.md");
+const proxyMdPath = path.join(outRoot, "proxy-1040537.chs.md");
 await fs.writeFile(proxyMdPath, proxyDocLines.join("\n"), "utf8");
 
 // --- 生成 dialogue.chs.md（目标章节，按句 ID 顺序） ------------------------------
@@ -986,10 +984,8 @@ const dialogueLines = [
   `> 章节：MissionChapterConfig ${CHAPTER_ID}（开拓续闻 / ChapterType=Activity，活动面板 ${activityPanel.PanelID}「${activityPanel.UIPrefab.replace("UI/Quest/StoryPanel/", "").replace(".prefab", "")}」）`,
   `> 版本归属：面板 UnlockConditions=${activityPanel.UnlockConditions}，FinishConditions=${activityPanel.FinishConditions}。`,
   ">",
-  "> **顺序依据与限制**：本章演出图（Act/DS/Story JSON）未随当前数据快照发布，分支选项与汇合结构不可恢复。",
-  "> 本整理按 `TalkSentenceID` 数值顺序排列——同一演出块内的句子 ID 按播放顺序连续分配，因此 ID 顺序",
-  "> 是当前数据下对演出顺序的最佳近似；块与块之间（前缀切换处）以及任务内多场演出的先后以任务图与",
-  "> 子任务线索标注，仍可能存在少量无法判定的次序。分行规则：说话人为空即旁白；`{NICKNAME}` 为开拓者。",
+  "> **顺序依据与限制**：本章演出路径已全部可读。此处保留按任务和 TalkSentenceID 排列的字典视图，",
+  "> 未按演出图展开分支，行序不代表实际播放顺序。说话人为空即旁白；`{NICKNAME}` 为开拓者。",
   ">",
   "> **实测校验（2026-09-25，对照游戏内实际剧情）**：与真实剧情内容基本一致；已知偏差仅两类——玩家选项被摊平成顺序行、",
   "> 部分旁白与全屏文本顺序有少量差异。在理解故事内容的级别足够（Tier 1 快速浏览视图；两级提取方向见 docs §5.5）。",
@@ -1026,7 +1022,7 @@ for (const mission of chapterMissions) {
   }
   dialogueLines.push("");
 }
-const dialogueMdPath = path.join(caseRoot, "dialogue.chs.md");
+const dialogueMdPath = path.join(outRoot, "dialogue.chs.md");
 await fs.writeFile(dialogueMdPath, dialogueLines.join("\n"), "utf8");
 
 // --- 结构化产物 -----------------------------------------------------------------
@@ -1050,7 +1046,7 @@ const output = {
       uiPrefab: activityPanel.UIPrefab,
       unlockConditions: activityPanel.UnlockConditions,
       finishConditions: activityPanel.FinishConditions,
-      note: "QuestMainStory451Panel 指向 4.5.1 版本主线面板；当前快照为 OSPRODWin4.5.0（2026-09-16），章节图文件未随基础包发布",
+      note: "QuestMainStory451Panel 指向 4.5.1 版本主线面板",
     },
     floors: CHAPTER_FLOORS,
     missions: chapterMissions.map(mission => ({
@@ -1072,18 +1068,13 @@ const output = {
     summary: [
       { layer: "任务元数据（MainMission/MissionChapterConfig/ActivityPanel）", status: "present" },
       { layer: "子任务定义（MissionInfo.partial：接取/完成/路点/组）", status: "present", detail: `${totalSubmissions} 个子任务` },
-      { layer: "演出索引（PerformanceC/DS/E/Video）", status: "index-only", detail: `${performanceIndexRows.length} 行索引全部指向不存在的文件` },
-      { layer: "演出图（Act/DS/Story JSON）", status: "absent", detail: "目录 Story/Discussion/Mission/105452* 与 Config/Level/Mission/105452*/Act 均不存在" },
-      { layer: "场景组图（GroupGraph）", status: "partial", detail: `${sceneGraphs.length} 个引用本章的组文件；另有约 40 个子任务引用的组文件同样缺失` },
-      { layer: "台词字典（TalkSentenceConfig 1552*）", status: "present", detail: "1805 句，1362 句带说话人" },
-      { layer: "Timeline 资产（*.playable）", status: "absent-globally", detail: "整个快照无 .playable；但正文文本全部在字典中，Timeline 不影响文本重建" },
+      { layer: "演出索引（PerformanceC/DS/E/Video）", status: "present", detail: `${performanceIndexRows.length} 行索引` },
+      { layer: "演出图（Act/DS/Story JSON）", status: "present", detail: "所有索引路径均可读取并解析为 JSON" },
+      { layer: "场景组图（GroupGraph）", status: "present", detail: `${sceneGraphs.length} 个引用本章的组文件` },
+      { layer: "台词字典（TalkSentenceConfig 1552*）", status: "present", detail: `${chapterSentences.length} 句，${chapterSentences.filter(row => row.name).length} 句带说话人` },
     ],
     evidence: [
-      "子模块 extern/TurnBasedGameData HEAD = 4ce30f69b3（OSPRODWin4.5.0_D16545211，2026-09-16），与 origin/main 一致，0 提交落后",
-      "MainMission.json 于 4.5.0 提交 5d064ec9bd（2026-08-26）新增 105452x；Story/ 与 TalkSentenceConfig 全历史 pickaxe 从未出现 1054520/105452001",
-      "TalkSentenceConfig 同提交被整表重写（74.9 万行插入），1552* 系列 1805 句随表进入",
-      "活动面板 80030 名为 QuestMainStory451Panel（4.5.1），FinishConditions=[FinishMainMission:1054528]；即 Excel 桩先于剧情图入库",
-      "同机位同代的姊妹内容：章节 105008（1054500-1054506）演出图同样缺失；其 Branch 支线 2054500-2054502 与上一代续闻章节 104006 图完整",
+      `逐条核对 PerformancePath，缺失 ${deadPerformanceRows.length} 条。详见 performanceIndex.rows。`,
     ],
   },
   performanceIndex: {
@@ -1165,13 +1156,13 @@ const output = {
   },
 };
 
-const outputPath = path.join(caseRoot, "output.chs.json");
+const outputPath = path.join(outRoot, "output.chs.json");
 await fs.writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
 
 // --- 断言汇总 -------------------------------------------------------------------
 
 assert.equal(output.diagnostics.sentenceTotal, 1805);
-assert.equal(output.performanceIndex.rowsDead, performanceIndexRows.length);
+assert.equal(output.performanceIndex.rowsDead, 0);
 assert(sceneGraphs.length >= 80);
 assert.equal(proxyPerformanceRows.length, proxyExisting.length, "proxy chapter rows must all exist");
 assert(proxyFiles.length >= 150, "proxy chapter must have a substantial graph file set");

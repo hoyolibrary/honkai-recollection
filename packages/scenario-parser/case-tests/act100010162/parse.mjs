@@ -727,6 +727,9 @@ const output = {
   },
 };
 
+assert.equal(branches.length, 89);
+assert.equal(characterScoreRows.length, 91);
+assert.equal(output.diagnostics.distinctTalkSentenceIdCount, 129);
 assert.equal(missingTalkSentenceIds.length, 0, "some TalkSentence IDs were not resolved");
 assert.equal(missingAvatarIds.length, 0, "some Avatar IDs were not resolved");
 assert.equal(

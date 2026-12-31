@@ -90,9 +90,9 @@ pnpm test
 | `pnpm typecheck` | workspace 依赖 | 检查 `cli-hsr`、`cli-gi` 的 TypeScript 类型，不执行提取 |
 | `pnpm test` | workspace 依赖 | 仅运行 `unity-richtext` 单元测试，不是全仓库测试总入口 |
 | `pnpm test:data-link` | Git 与符号链接权限 | 在临时仓库中验证数据切换、回滚和读取保护，无需游戏数据 |
-| `pnpm test:scenario` | HSR 数据与 CHS 输出 | 依次运行两个剧情案例并生成产物，会重写已保存的案例结果 |
+| `pnpm test:scenario` | HSR 数据与 CHS 输出 | 依次运行三个剧情案例并生成产物，会重写已保存的案例结果 |
 
-`pnpm test:scenario` 等价于在 `packages/scenario-parser` 依次执行 `pnpm test:act100010162` 与 `pnpm test:rogue-dialogue`。Rogue 案例读取数据仓库提交号，运行前请在根目录用 `pnpm data:link` 切回真实上游工作树。
+`pnpm test:scenario` 在根目录依次运行定分枪、章节 105007 和 Rogue 三个案例。当前基线为 4.8。Rogue 从上游工作树读取 Git 提交号，使用合并视图时从 `inputs.lock.json` 读取上游、补充数据和合并规则标识。
 安装与首次构建需要访问包源／ANTLR 下载源。
 
 ### 3. 初始化原始数据
@@ -137,6 +137,7 @@ CLI 的输入与输出依赖工作目录。可先 `cd` 进入对应包再执行 
 | `packages/scenario-parser` | `pnpm extract:dialogue` | 生成主线速览 v1，写入 `output/dialogue/` |
 | `packages/scenario-parser` | `pnpm extract:dialogue:v2` | 生成主线速览 v2，写入 `output/v2/` |
 | `packages/scenario-parser` | `pnpm test:act100010162` | 运行 Act 案例，默认重写该案例的 `output.chs.json` |
+| `packages/scenario-parser` | `pnpm test:chapter105007` | 原始数据与 CHS 任务图、台词输出，默认重写章节 JSON 与 Markdown |
 | `packages/scenario-parser` | `pnpm test:rogue-dialogue` | 运行 Rogue 案例，默认重写该案例的 JSON 与 Markdown |
 | `packages/unity-richtext` | `pnpm build` / `pnpm test` | 构建（含语法生成）／运行单元测试 |
 
@@ -232,14 +233,15 @@ pnpm extract:dialogue:v2
 v2 输出到 `packages/scenario-parser/output/v2/`；v1 写入 `output/dialogue/`。
 富文本渲染读取 `packages/unity-richtext/dist/`，运行时会在本包 `.cache/` 下生成本地兼容缓存，不需要前端仓库或 DummyDll。
 
-两个案例是带断言的生成脚本，默认重写已保存的案例产物。使用自定义输出位置可避免改动案例结果（相对路径以本包工作目录为准）：
+三个案例是带断言的生成脚本，默认重写已保存的案例产物。使用自定义输出位置可避免改动案例结果（相对路径以本包工作目录为准）：
 
 ```sh
 pnpm test:act100010162 .cache/act100010162/output.chs.json
+pnpm test:chapter105007 .cache/chapter105007
 pnpm test:rogue-dialogue .cache/rogue-dialogue
 ```
 
-主线 v1、v2 默认读取 `packages/cli-hsr/output/CHS`，可用环境变量 `CLI_HSR_OUTPUT` 指向另一份 **CHS 目录**（相对值按当前工作目录解析）。该覆盖项只适用于两个主线入口，不适用于 Act 案例；本包也不会自动加载 HSR 的 `.env`／`.env.local`。
+主线 v1、v2 默认读取 `packages/cli-hsr/output/CHS`，可用环境变量 `CLI_HSR_OUTPUT` 指向另一份 **CHS 目录**（相对值按当前工作目录解析）。该覆盖项只适用于两个主线入口，不适用于 Act 和章节案例；本包也不会自动加载 HSR 的 `.env`／`.env.local`。
 
 ```sh
 # Bash：仅对本次命令生效

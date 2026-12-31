@@ -1,6 +1,6 @@
 # Act100010162「定分枪」数据关联实测报告
 
-> 实测日期：2026-09-01  
+> 初测日期：2026-09-01。4.8 回归新增真珠、艾莲、耀嘉音三个分支。
 > 案例源文件：`Config/Level/NPCDialogue/P20002/F20002001_G7/Act/Act100010162.json`  
 > 语言：CHS（简体中文）  
 > 实验脚本：[parse.mjs](./parse.mjs)  
@@ -19,7 +19,7 @@
 - `RandomConfig.OddsList[index] ↔ TaskList[index]` 的随机候选关系；
 - DummyDll 中的基类、声明字段与实例中实际序列化字段。
 
-本次共解析 126 次台词引用、125 个不重复 `TalkSentenceID`，均成功得到 CHS 文案；85 个角色 ID 条件分支包含 87 个不重复角色 ID，另有 1 个开拓者条件分支，角色名称也全部解析成功。
+本次共解析 130 次台词引用、129 个不重复 `TalkSentenceID`，均成功得到 CHS 文案；88 个角色 ID 条件分支包含 90 个不重复角色 ID，另有 1 个开拓者条件分支，角色名称也全部解析成功。
 
 案例同时证明：可读剧情不能只抽台词，也不能把源 JSON 直接当作树。至少需要保留事件总线、Predicate、容器类型、来源路径和未确定的运行时语义。
 
@@ -57,7 +57,7 @@ Act 入口的 `AdvEntityFaceTo` 让本地玩家面向静态目标 `GroupID=102`�
 
 ### 2.3 PerformanceE 的功能与提取建议
 
-`PerformanceE` 不是台词表，也不是剧情 AST；它更接近 E 类演出的注册索引。当前数据共有 12496 行，稳定主字段是：
+`PerformanceE` 不是台词表，也不是剧情 AST；它更接近 E 类演出的注册索引。当前数据共有 12726 行，稳定主字段是：
 
 - `PerformanceID`：演出 ID；
 - `PerformancePath`：Act/Talk 等配置文件的真实路径；
@@ -106,10 +106,10 @@ Act 入口的 `AdvEntityFaceTo` 让本地玩家面向静态目标 `GroupID=102`�
 
 ### 3.2 角色评分分支
 
-`SwitchCase.TaskList` 一共有 86 项：
+`SwitchCase.TaskList` 一共有 89 项：
 
-- 85 项使用 `ByLocalPlayerAvatarID`；
-- 这些条件包含 88 次 ID 出现、87 个不重复角色 ID；
+- 88 项使用 `ByLocalPlayerAvatarID`；
+- 这些条件包含 91 次 ID 出现、90 个不重复角色 ID；
 - 1 项使用 `ByLocalPlayerIsHero`，覆盖当前为开拓者的情况，不在 JSON 中枚举开拓者的各命途/性别 ID；
 - 没有序列化 `DefaultTask`。
 
@@ -166,7 +166,7 @@ DummyDll 表明 `RandomConfig : CompositeConfig` 还声明了 `RandomCount`、`R
 
 这不是重复台词 ID，而是同一 Predicate 对应两套不同文案。实际会显示一条还是两条依赖 `WithBreak` 的运行时默认值；现有 JSON 和无方法体的 DummyDll 无法完成最终判定。正式解析器不能静默去重，也不应擅自选择“较新”的后一个分支。
 
-另有一处真正的台词复用：`100025003` 同时用于第一组四角色和角色 `1224`，所以本例有 126 次台词引用但只有 125 个不重复 ID。
+另有一处真正的台词复用：`100025003` 同时用于第一组四角色和角色 `1224`，所以本例有 130 次台词引用但只有 129 个不重复 ID。
 
 ### 4.3 镜流外部事件就是“绝对零度”成就链
 
@@ -232,7 +232,7 @@ Mission_414010501
 
 ## 5. 角色评分对照（额外产出）
 
-完整的 88 行角色属性、命途、评分、“无法测定”状态及欢愉参演编号已拆分到独立文档：[character-score-table.md](./character-score-table.md)。主报告只保留数据关联、控制流和正式实现指导。
+完整的 91 行角色属性、命途、评分、“无法测定”状态及欢愉参演编号已拆分到独立文档：[character-score-table.md](./character-score-table.md)。主报告只保留数据关联、控制流和正式实现指导。
 
 ## 6. 结构化产物说明
 
@@ -242,7 +242,7 @@ Mission_414010501
 |---|---|
 | `case` | 来源 Act、Performance、Plane/Floor、面对的 Prop，以及“绝对零度”外部关联链 |
 | `typeCatalog` | 本例使用的类型族、基类、声明字段子集与实际解释字段 |
-| `characterScoreTable` | 88 个交互角色维度的属性、命途、评分、无法测定状态和欢愉参演编号 |
+| `characterScoreTable` | 91 个交互角色维度的属性、命途、评分、无法测定状态和欢愉参演编号 |
 | `flow` | `intro → character-score → random-comment → finish` 四阶段及 event bus |
 | `diagnostics` | 类型计数、分支数、引用覆盖、重复条件、未解析项和风险提示 |
 
@@ -277,9 +277,9 @@ Mission_414010501
 - `RandomConfig.OddsList.length === TaskList.length`；
 - 随机权重之和为 1；
 - 每个角色评分分支都发出 `100010162_End`；
-- 126 次台词引用均成功关联 CHS 文本；
-- 87 个不重复角色 ID 均成功关联 CHS 名称。
-- 评分表恰有 88 行，即 87 个不重复 AvatarID 加 1 个开拓者通用条件；
+- 130 次台词引用均成功关联 CHS 文本；
+- 90 个不重复角色 ID 均成功关联 CHS 名称。
+- 评分表恰有 91 行，即 90 个不重复 AvatarID 加 1 个开拓者通用条件；
 - 镜流信号能完整关联到 SubMission 414010501、MainMission 4140105 和成就 4082703“绝对零度”；
 - 欢愉参演编号均从角色 `versions[0].skills` 读取，而不是从对白数字猜测。
 

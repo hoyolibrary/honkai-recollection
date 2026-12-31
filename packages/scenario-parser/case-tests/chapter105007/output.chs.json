@@ -11,7 +11,7 @@
       "uiPrefab": "UI/Quest/StoryPanel/QuestMainStory451Panel.prefab",
       "unlockConditions": "[FinishMainMission:1000510]",
       "finishConditions": "[FinishMainMission:1054528]",
-      "note": "QuestMainStory451Panel 指向 4.5.1 版本主线面板；当前快照为 OSPRODWin4.5.0（2026-09-16），章节图文件未随基础包发布"
+      "note": "QuestMainStory451Panel 指向 4.5.1 版本主线面板"
     },
     "floors": [
       10551001,
@@ -155,36 +155,27 @@
       },
       {
         "layer": "演出索引（PerformanceC/DS/E/Video）",
-        "status": "index-only",
-        "detail": "114 行索引全部指向不存在的文件"
+        "status": "present",
+        "detail": "114 行索引"
       },
       {
         "layer": "演出图（Act/DS/Story JSON）",
-        "status": "absent",
-        "detail": "目录 Story/Discussion/Mission/105452* 与 Config/Level/Mission/105452*/Act 均不存在"
+        "status": "present",
+        "detail": "所有索引路径均可读取并解析为 JSON"
       },
       {
         "layer": "场景组图（GroupGraph）",
-        "status": "partial",
-        "detail": "84 个引用本章的组文件；另有约 40 个子任务引用的组文件同样缺失"
+        "status": "present",
+        "detail": "84 个引用本章的组文件"
       },
       {
         "layer": "台词字典（TalkSentenceConfig 1552*）",
         "status": "present",
         "detail": "1805 句，1362 句带说话人"
-      },
-      {
-        "layer": "Timeline 资产（*.playable）",
-        "status": "absent-globally",
-        "detail": "整个快照无 .playable；但正文文本全部在字典中，Timeline 不影响文本重建"
       }
     ],
     "evidence": [
-      "子模块 extern/TurnBasedGameData HEAD = 4ce30f69b3（OSPRODWin4.5.0_D16545211，2026-09-16），与 origin/main 一致，0 提交落后",
-      "MainMission.json 于 4.5.0 提交 5d064ec9bd（2026-08-26）新增 105452x；Story/ 与 TalkSentenceConfig 全历史 pickaxe 从未出现 1054520/105452001",
-      "TalkSentenceConfig 同提交被整表重写（74.9 万行插入），1552* 系列 1805 句随表进入",
-      "活动面板 80030 名为 QuestMainStory451Panel（4.5.1），FinishConditions=[FinishMainMission:1054528]；即 Excel 桩先于剧情图入库",
-      "同机位同代的姊妹内容：章节 105008（1054500-1054506）演出图同样缺失；其 Branch 支线 2054500-2054502 与上一代续闻章节 104006 图完整"
+      "逐条核对 PerformancePath，缺失 0 条。详见 performanceIndex.rows。"
     ]
   },
   "performanceIndex": {
@@ -194,7 +185,7 @@
       "E": 21,
       "Video": 3
     },
-    "rowsDead": 114,
+    "rowsDead": 0,
     "rows": [
       {
         "type": "C",
@@ -206,7 +197,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "C",
@@ -218,7 +209,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "C",
@@ -230,7 +221,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "C",
@@ -242,7 +233,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "C",
@@ -254,7 +245,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "C",
@@ -266,7 +257,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "C",
@@ -278,7 +269,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "C",
@@ -290,7 +281,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -302,7 +293,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -314,7 +305,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -326,7 +317,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -338,7 +329,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -350,7 +341,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -362,7 +353,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -374,7 +365,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -386,7 +377,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -398,7 +389,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -410,7 +401,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -422,7 +413,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -434,7 +425,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -446,7 +437,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -458,7 +449,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -470,7 +461,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -482,7 +473,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -494,7 +485,7 @@
         "changePlayerType": null,
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -506,7 +497,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -518,7 +509,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -530,7 +521,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -542,7 +533,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -554,7 +545,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -566,7 +557,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -578,7 +569,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -590,7 +581,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -602,7 +593,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -614,7 +605,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -626,7 +617,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -638,7 +629,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -650,7 +641,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -662,7 +653,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -674,7 +665,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -686,7 +677,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -698,7 +689,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -710,7 +701,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -722,7 +713,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -734,7 +725,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -746,7 +737,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -758,7 +749,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -770,7 +761,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -782,7 +773,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -794,7 +785,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -806,7 +797,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -818,7 +809,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -830,7 +821,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -842,7 +833,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -854,7 +845,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -866,7 +857,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -878,7 +869,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -890,7 +881,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -902,7 +893,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -914,7 +905,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -926,7 +917,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -938,7 +929,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -950,7 +941,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -962,7 +953,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -974,7 +965,7 @@
         "changePlayerType": null,
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -986,7 +977,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -998,7 +989,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1010,7 +1001,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1022,7 +1013,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1034,7 +1025,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1046,7 +1037,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1058,7 +1049,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1070,7 +1061,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1082,7 +1073,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1094,7 +1085,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1106,7 +1097,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1118,7 +1109,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1130,7 +1121,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1142,7 +1133,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1154,7 +1145,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1166,7 +1157,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1178,7 +1169,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1190,7 +1181,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1202,7 +1193,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1214,7 +1205,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1226,7 +1217,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1238,7 +1229,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1250,7 +1241,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1262,7 +1253,7 @@
         "changePlayerType": null,
         "planeId": 20322,
         "floorId": 20322001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "DS",
@@ -1274,7 +1265,7 @@
         "changePlayerType": null,
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1286,7 +1277,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1298,7 +1289,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1310,7 +1301,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1322,7 +1313,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40553,
         "floorId": 40553001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1334,7 +1325,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1346,7 +1337,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1358,7 +1349,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1370,7 +1361,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1382,7 +1373,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1394,7 +1385,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1406,7 +1397,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1418,7 +1409,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1430,7 +1421,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1442,7 +1433,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1454,7 +1445,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1466,7 +1457,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1478,7 +1469,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1490,7 +1481,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1502,7 +1493,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 40552,
         "floorId": 40552001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1514,7 +1505,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "E",
@@ -1526,7 +1517,7 @@
         "changePlayerType": "StoryLine",
         "planeId": 10551,
         "floorId": 10551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "Video",
@@ -1538,7 +1529,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "Video",
@@ -1550,7 +1541,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       },
       {
         "type": "Video",
@@ -1562,7 +1553,7 @@
         "changePlayerType": null,
         "planeId": 20551,
         "floorId": 20551001,
-        "exists": false
+        "exists": true
       }
     ]
   },
@@ -4623,7 +4614,7 @@
     ]
   },
   "diagnostics": {
-    "deadPerformancePaths": 114,
+    "deadPerformancePaths": 0,
     "sceneFiles": 84,
     "sceneTypeCount": 53,
     "sceneUnclassified": [],

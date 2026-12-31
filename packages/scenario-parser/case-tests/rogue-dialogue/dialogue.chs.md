@@ -1,6 +1,6 @@
 # 模拟宇宙 / 差分宇宙案例对白
 
-数据快照：`4ce30f69b32dc259ab9a8da3ba57035485103221`。
+数据快照：`upstream=dde48a7383175f4f12782d145f57c3054d3a5c93, supplement=729de5fab79fecf1c99fbc4c075012d57e5d3d1e, rules=f3d483590482295d81394c457c7426eb7cd0da275b0cb28ee655ffaeba5b7e45`。
 
 按原图 sequence 分节；选项指向目标节，入口/监听序列不代表连续播放。正文保留原始富文本标记，效果模板中的 #n 不做未经验证的替换。
 
@@ -256,15 +256,18 @@
 
 - **选项** 杰姆·哈克的藏品。（RogueOptionID=1030501） → [$.OnStartSequece.1](#case-5---OnStartSequece-1)
   <br>效果模板：获得#1-#2个随机2星祝福。
-  <br>配置：<code>{"OptionID":1030501,"OptionDisplayID":210305,"ParamList":[{"Value":1},{"Value":2}]}</code>
+  <br>Excel 配置：<code>{"OptionID":1030501,"OptionDisplayID":210305,"ParamList":[{"Value":1},{"Value":2}]}</code>
+  <br>配置：<code>{"OptionID":1030501,"DisplayID":210305,"DynamicMap":{}}</code>
 
 - **选项** 转身走开。（RogueOptionID=1030201） → [$.OnStartSequece.1](#case-5---OnStartSequece-1)
   <br>效果模板：获得#1宇宙碎片。
-  <br>配置：<code>{"OptionID":1030201,"OptionDisplayID":210302,"ParamList":[{"Value":150}]}</code>
+  <br>Excel 配置：<code>{"OptionID":1030201,"OptionDisplayID":210302,"ParamList":[{"Value":150}]}</code>
+  <br>配置：<code>{"OptionID":1030201,"DisplayID":210302,"DynamicMap":{}}</code>
 
 - **选项** 付出代价…延续它的运转。（RogueOptionID=1030701） → [$.OnStartSequece.1](#case-5---OnStartSequece-1)
   <br>效果模板：全部角色各自损失&lt;unbreak&gt;#1[i]%&lt;/unbreak&gt;当前生命值，并获得#2个随机1-3星祝福。
-  <br>配置：<code>{"OptionID":1030701,"OptionDisplayID":210307,"ParamList":[{"Value":0.5},{"Value":3}]}</code>
+  <br>Excel 配置：<code>{"OptionID":1030701,"OptionDisplayID":210307,"ParamList":[{"Value":0.5},{"Value":3}]}</code>
+  <br>配置：<code>{"OptionID":1030701,"DisplayID":210307,"DynamicMap":{}}</code>
 
 <a id="case-5---OnStartSequece-1"></a>
 
