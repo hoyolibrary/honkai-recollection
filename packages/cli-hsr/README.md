@@ -42,7 +42,18 @@ pnpm --filter cli-hsr test:rogue-tourn-events dist/checks/rogue-tourn-events
 - 新图从 `ChronicleMainGraph` 的显式子图引用选取任务。主图和子图的 `ID` 各自独立，`NodeNameParam` 分别映射章节、视角或任务。主图的世界字段优先，缺失时沿用既有章节归属。终末专章沿用 Excel。
 - `chapterEdges` 和 `edges` 按 `ConnectionList` 输出展示连线。主图穿过 WorldNode 和 DotNode，子图穿过 LineNode。为复用画布样式，展示边使用 track；不能据此推断接取条件。`LogicConnectionList`、`LastMission` 和中间任务包不直接生成展示边。
 - `related` 按展示任务 ID 列出显式关联的其他任务 ID，来源为 `LastMission` 和 `ChronicleMiddleMissionPack`。前端可据此定位卡片和展示任务摘要，不按 ID 区间扩展。
+- `mainTrackIds` 收录普通子图中没有 BelongingLine 的 MissionMain 卡片，供跨行主线和开拓者视角连线使用。
 - `positions` 按 chapter 或 mission 前缀保存原始坐标，`covers` 保存章节封面。普通卡片读取子图图片与主任务文案，即便同 ID 另有终末记录。视角取 LineNode 对应的 StroyLineUIData，成员按子图内的 BelongingLine 和同号标记的横坐标区间确定。
+
+### 终末编年史
+
+主图出现 `PenaconyEndmostEntry` 时，`graph-config.json` 增加可选的 `endmost`。旧目录和普通任务仍使用原来的节点空间。同一 ID 的终末标题和图片从 `graph.json` 里带 `isEndmost` 的任务读取，普通卡片从 Config 子图读取。
+
+- `chapterId` 取入口的 NodeNameParam，`siblingChapterId` 取同一 DotNode 下的普通章。
+- `nodes` 按 EndmostChronicle 表序保留 id、connectionIds 和 EndmostChronicleMissionPack 的 missionIds。lastMissionId、beforeSubMissionId、hideSubMissionId 分别对应 KEMBKKLCPBD、JMEJCLEBFHN、FPGMJLNEJCF，语义由样本与客户端类型推定。用途未确定的 OFABOLACEEN 保留原字段名。
+- `sequence` 由 PCFNMMOAGLA 的唯一后继链生成。旧条目的隐藏子任务能唯一匹配链上新条目的前置子任务时，取该条目为汇合点。
+- `presentation` 含 start、convergence、comparisons 和 merged、expanded 两种布局。rows 中的 role 为 trailblaze、endmost、对应的 trailblazeBranch、endmostBranch 或 shared，ids 按列排列，0 表示空列。restartIds 指明同一行上另起分支的节点。readingOrder 为画面里终末线的阅读顺序，可能包含汇合后插入的开拓回顾。不可当作任务接取条件。
+- 游戏没有为该入口提供普通子图。支线位置、汇合后的插入点、折叠分组由 [展示配置](extract/manual/endmostPresentation.ts) 维护。节点集合、折叠条件或主链结构与布局不匹配时省略 presentation，消费端可回退到任务关联图。
 
 ## 编年史任务图片
 

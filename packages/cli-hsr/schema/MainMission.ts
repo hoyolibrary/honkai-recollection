@@ -67,9 +67,9 @@ export interface EndmostChronicle {
   PCFNMMOAGLA: number[];
   /** 用途待确认 */
   OFABOLACEEN: number[];
-  /** 疑似终末剧情分组/阶段ID */
+  /** 推定为前置子任务 ID（BeforeSubMissionID） */
   JMEJCLEBFHN?: number;
-  /** 疑似引用上一终末剧情分组/阶段ID */
+  /** 推定为隐藏条目的子任务 ID（HideSubMissionID） */
   FPGMJLNEJCF?: number;
 }
 

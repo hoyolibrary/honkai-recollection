@@ -4,9 +4,12 @@ import type { HsrMainMissionGraph, HsrMainMissionEdge } from "@game/games/hsr/mi
 import type { MainMissionExtractor } from "./MainMissionExtractor";
 import { taskIcon, type ChronicleNode } from "./chronicleIcons";
 import { getUrl } from "../../url";
+import { extractEndmost } from "./endmost";
 import TextMap from "../../text";
 
 export interface ChronicleGraph extends HsrMainMissionGraph {
+  endmost?: ReturnType<typeof extractEndmost>;
+  mainTrackIds: number[];
   chapterEdges: HsrMainMissionEdge[];
   positions: Record<string, [number, number]>;
   related: Record<number, number[]>;
@@ -40,7 +43,7 @@ export function connections(nodes: ChronicleNode[], cards: Map<number, number>, 
 export async function buildChronicleGraph(extractor: MainMissionExtractor, missions: HsrMainMission[], legacy: HsrMainMissionGraph) {
   const config = extractor.chronicle;
   if (!config) return;
-  const result: ChronicleGraph = { nodes: [], combos: [], edges: [], chapterEdges: [], positions: {}, covers: {}, related: {} };
+  const result: ChronicleGraph = { nodes: [], combos: [], edges: [], mainTrackIds: [], chapterEdges: [], positions: {}, covers: {}, related: {} };
   const chapters = new Map(legacy.combos.flatMap(({data}) => data.kind === "chapter" ? [[data.id, data] as const] : []));
   const byId = new Map(missions.map(m => [m.id, m]));
   const main = new Map(extractor.mainMissions.map(row => [row.MainMissionID, row]));
@@ -63,6 +66,8 @@ export async function buildChronicleGraph(extractor: MainMissionExtractor, missi
     result.covers[chapter.id] = taskIcon(entry);
     if (!entry.SubGraphPath) {
       // 终末入口没有子图，使用原有独立章节，绝不把其他章的同 ID 终末条目覆盖到普通卡片。
+      if (result.endmost) throw new Error("存在多个终末入口，需要分别确定卡片归属");
+      result.endmost = extractEndmost(extractor, entry, config.chapters);
       const members = new Set(chapter.missionIds);
       result.combos.push({ id: chapter.id, data: chapter });
       result.nodes.push(...legacy.nodes.filter(n => members.has(n.id)));
@@ -81,6 +86,7 @@ export async function buildChronicleGraph(extractor: MainMissionExtractor, missi
         throw new Error(`${entry.SubGraphPath} 的任务缺失、重复或类型未知：${n.ID} / ${id}`);
       }
       included.add(id);
+      if (n.NodeType === "MissionMain" && !n.BelongingLine) result.mainTrackIds.push(id);
       cards.set(n.ID, id);
       result.positions[`mission:${id}`] = [n.PosX ?? 0, n.PosY ?? 0];
       const data = { ...m, chapterId: chapter.id, worldId, order: cards.size - 1, icon: taskIcon(n) || "",

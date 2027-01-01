@@ -746,7 +746,9 @@ export class MainMissionExtractor {
         endMission: d.FinalMainMission,
         worldId: this.chapterWorld(d.ID, stageName, startMission?.worldId),
         type: origin?.type ?? startMission?.type,
-        isEndmost: endmostChapterIds.includes(d.ID),
+        isEndmost: this.chronicle
+          ? this.chronicle.chapters.some(n => n.NodeType === "PenaconyEndmostEntry" && n.NodeNameParam === d.ID)
+          : endmostChapterIds.includes(d.ID),
         missionIds,
         displayPriority: d.ChapterDisplayPriority,
       } as HsrMainMissionChapter
